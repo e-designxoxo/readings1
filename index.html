@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche de lectures — décembre 2026</title>
+<meta name="claude:search" content="Fiche d’étude mobile et colorée pour un étudiant en droit, géopolitique et finance (Assas, Harvard 2027). Elle regroupe 42 ouvrages, 27 sources d’analyse et de presse d’économie, droit et finance à suivre avec case à cocher, un plan en quatre semaines, des conseils de méthode, 12 controverses et des rappels de droit positif. Palette mauve et violet, lisible sur téléphone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b21b6">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<main>
+<header class="hero">
+<h1>Lectures de décembre</h1>
+<p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
+<div class="ring"><svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/><circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg><div><b id="pct">0 / 42</b><div id="pcs">ouvrages lus</div></div></div>
+</header>
+
+<h2>Plan en quatre semaines</h2>
+<p class="sub">Calqué sur les douze étapes du classeur. Ambitieux : lisez les passages ciblés, pas les livres entiers.</p>
+<div class="weeks" id="weeks"></div>
+
+<h2>Bibliothèque</h2>
+<p class="sub">Cochez un ouvrage lu ; la progression est mémorisée sur cet appareil.</p>
+<div class="chips" id="fp" aria-label="Priorité"></div>
+<div class="chips" id="fd" aria-label="Domaine"></div>
+<div id="books"></div>
+
+<h2>Analyses, presse et droit positif</h2>
+<p class="sub">27 sources : articles, données, rapports, presse et textes juridiques. Les ouvrages liés renvoient aux identifiants E de la bibliothèque.</p>
+<div class="chips" id="fs" aria-label="Nature de la source"></div>
+<div id="src"></div>
+
+<h2>Méthode pour étudier efficacement</h2>
+<div class="tips" id="tips"></div>
+
+<h2>Droit positif : à vérifier avant toute conclusion</h2>
+<div class="warn"><ul style="margin:0;padding-left:18px">
+<li><b>CVIM (1980)</b> : contrôler les États parties, les réserves, les art. 1 et 6, puis les questions exclues.</li>
+<li><b>Rome I (593/2008)</b> et <b>Bruxelles I bis (1215/2012)</b> : loi applicable et compétence sont deux questions distinctes ; consulter la version consolidée sur EUR-Lex, l’arbitrage étant hors champ de Bruxelles I bis.</li>
+<li><b>Principes UNIDROIT (2016)</b> : droit souple, sans force obligatoire automatique ; tout dépend de l’incorporation et du forum.</li>
+<li><b>Pilier Deux OCDE/G20</b> et <b>Bâle III</b> : règles-modèles et chronologie de presse ne valent pas droit national ; vérifier la transposition et la date.</li>
+<li>Plusieurs ISBN du classeur sont marqués « non vérifié » ; ne les citez pas sans contrôle. Cette fiche est un outil de travail, pas une source d’autorité juridique.</li>
+</ul></div>
+
+<h2>Douze controverses à plaider</h2>
+<p class="sub">Défendre chaque camp, puis réfuter sa propre position.</p>
+<div id="cont"></div>
+<footer>Source : « Bibliothèque de travail — Économie, droit & finance », sélection au 16 décembre 2026. Les conseils de méthode sont des suggestions pédagogiques ; les thèses et limites du classeur sont des synthèses interprétatives, non des citations.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
