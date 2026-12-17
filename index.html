@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Bibliothèque de travail, plan de lecture et progression personnelle en droit, géopolitique et finance.">
   <title>Fiche de lectures — décembre 2026</title>
-  <meta name="theme-color" content="#fdfbf6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#25231f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f7f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b221e" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="styles.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -15,52 +15,198 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-  <main>
-    <!-- En-tête : progression calculée à partir des ouvrages réellement présents. -->
-    <header class="hero">
-      <h1>Lectures de décembre</h1>
-      <p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
-      <div class="ring">
-        <svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true">
-          <circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/>
-          <circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)"
-                  stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2478"
-                  stroke-dashoffset="94.2478" transform="rotate(-90 18 18)"/>
-        </svg>
-        <div role="status" aria-live="polite">
-          <b id="pct">— / —</b>
-          <div id="pcs">ouvrages lus</div>
+  <a class="skip-link" href="#main-content">Accéder au contenu</a>
+  <div class="workspace">
+    <!-- A compact horizontal masthead retains the familiar V4 navigation. -->
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-top">
+          <a class="brand" href="#accueil" aria-label="Lectures — accueil">
+            <img src="icons/icon-192.png" width="30" height="30" alt="">
+            <span>Lectures<span class="brand-period">Décembre 2026</span></span>
+          </a>
+          <div class="header-tools">
+            <span id="navProgress" class="nav-progress">— / — lus</span>
+            <label class="sr-only" for="themeChoice">Thème</label>
+            <select class="theme-select" id="themeChoice" title="Thème d’affichage">
+              <option value="auto">Auto</option>
+              <option value="light">Clair</option>
+              <option value="dark">Sombre</option>
+            </select>
+          </div>
         </div>
+        <nav class="primary-nav" aria-label="Navigation principale">
+          <a href="#accueil" data-nav="accueil" aria-current="page">Accueil</a>
+          <a href="#plan" data-nav="plan">Plan</a>
+          <a href="#bibliotheque" data-nav="bibliotheque"><span class="label-desktop">Bibliothèque</span><span class="label-mobile">Livres</span></a>
+          <a href="#analyses" data-nav="analyses">Sources</a>
+          <a href="#methode" data-nav="etude">Étude</a>
+          <a href="#sauvegarde" data-nav="sauvegarde" class="nav-backup">Sauvegarde</a>
+        </nav>
       </div>
-      <p id="storageStatus" class="sub" role="status" hidden></p>
     </header>
 
-    <nav class="section-nav" aria-label="Sections de la fiche">
-      <a href="#plan">Plan</a>
-      <a href="#bibliotheque">Bibliothèque</a>
-      <a href="#analyses">Sources</a>
-      <a href="#methode">Méthode</a>
-      <a href="#droit">Droit positif</a>
-      <a href="#controverses">Controverses</a>
-    </nav>
+    <main id="main-content" tabindex="-1">
+      <p id="storageStatus" class="warn storage-status" role="status" hidden></p>
+      <noscript><p class="warn">Activez JavaScript pour afficher les lectures et enregistrer votre progression.</p></noscript>
 
-    <noscript>
-      <p class="warn">Activez JavaScript pour afficher les lectures et enregistrer votre progression.</p>
-    </noscript>
+      <!-- Routes use fragments, so static hosting and offline access need no server routing. -->
+      <section data-view="accueil" aria-labelledby="accueil">
+        <header class="hero">
+          <h1 id="accueil" tabindex="-1">Lectures de décembre</h1>
+          <p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
+          <div class="ring">
+            <svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--hero-track)" stroke-width="3"/>
+              <circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="var(--hero-accent)"
+                      stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2478"
+                      stroke-dashoffset="94.2478" transform="rotate(-90 18 18)"/>
+            </svg>
+            <div role="status" aria-live="polite">
+              <b id="pct">— / —</b>
+              <div id="pcs">ouvrages lus</div>
+            </div>
+          </div>
+        </header>
+        <h2 class="dashboard-title">Reprendre le travail</h2>
+        <div class="resume-panel">
+          <div>
+            <p class="resume-label" id="resumeLabel">Prochaine lecture fondamentale</p>
+            <p id="resumeTitle" class="resume-title">—</p>
+            <p id="resumeAuthor" class="sub"></p>
+          </div>
+          <button type="button" id="resumeBook" class="chip action-primary">Ouvrir</button>
+        </div>
+        <h2 class="dashboard-title">Espace de travail</h2>
+        <div class="dashboard-grid">
+          <a class="workspace-link" href="#plan"><span class="workspace-title">Plan de travail</span><span class="workspace-meta">Les quatre semaines</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+          <a class="workspace-link" href="#bibliotheque"><span class="workspace-title">Bibliothèque</span><span class="workspace-meta" id="dashboardBooks">Ouvrages et progression</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+          <a class="workspace-link" href="#analyses"><span class="workspace-title">Sources & analyses</span><span class="workspace-meta" id="dashboardSources">Presse, rapports et textes</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+          <a class="workspace-link" href="#methode"><span class="workspace-title">Étude & préparation</span><span class="workspace-meta">Méthode, droit positif, controverses</span><span class="workspace-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <p class="dashboard-backup"><a href="#sauvegarde">Sauvegarder ou importer ma progression</a></p>
+        <footer>Source : « Bibliothèque de travail — Économie, droit & finance », sélection au 16 décembre 2026. Les conseils de méthode sont des suggestions pédagogiques ; les thèses et limites du classeur sont des synthèses interprétatives, non des citations.</footer>
+      </section>
 
-    <section aria-labelledby="plan">
-      <h2 id="plan">Plan en quatre semaines</h2>
-      <p class="sub">Calqué sur les douze étapes du classeur. Ambitieux : lisez les passages ciblés, pas les livres entiers.</p>
-      <div class="weeks" id="weeks"></div>
-    </section>
+      <section data-view="plan" aria-labelledby="plan" hidden>
+        <h1 class="view-title" id="plan" tabindex="-1">Plan en quatre semaines</h1>
+        <p class="sub">Calqué sur les douze étapes du classeur. Ambitieux : lisez les passages ciblés, pas les livres entiers.</p>
+        <div class="weeks" id="weeks"></div>
+        <a href="#bibliotheque" class="chip action-primary section-action">Accéder à la bibliothèque</a>
+      </section>
 
-    <section aria-labelledby="bibliotheque">
-      <h2 id="bibliotheque">Bibliothèque</h2>
-      <p class="sub">Cochez un ouvrage lu ; la progression est mémorisée sur cet appareil.</p>
+      <section data-view="bibliotheque" aria-labelledby="bibliotheque" hidden>
+        <header class="view-header">
+          <h1 class="view-title" id="bibliotheque" tabindex="-1">Bibliothèque</h1>
+          <a href="#sauvegarde" class="inline-action">Sauvegarde</a>
+        </header>
+        <p class="sub">Cochez un ouvrage lu ; la progression est mémorisée sur cet appareil.</p>
+        <div class="catalog-toolbar">
+          <div class="finder">
+            <label class="sr-only" for="bookSearch">Rechercher un ouvrage</label>
+            <input id="bookSearch" type="search" placeholder="Rechercher : titre, auteur, identifiant…" autocomplete="off">
+          </div>
+          <details class="filter-disclosure" id="bookFilters">
+            <summary id="bookFilterSummary">Filtres <span id="bookFilterBadge" class="filter-badge" hidden></span></summary>
+            <div class="filter-panel">
+              <div class="filter-grid" role="group" aria-label="Filtres de la bibliothèque">
+                <label>Priorité<select id="fp"></select></label>
+                <label>Domaine<select id="fd"></select></label>
+                <label>Progression<select id="fc"></select></label>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="text-button" id="bookReset">Réinitialiser</button>
+                <button type="button" class="chip action-primary" id="bookCloseFilters">Terminé</button>
+              </div>
+            </div>
+          </details>
+        </div>
+        <p id="bookActiveFilters" class="active-filters" hidden></p>
+        <div class="result-bar">
+          <p id="bookCount" class="result-count" role="status" aria-live="polite" tabindex="-1"></p>
+        </div>
+        <div class="catalog-columns" id="bookColumns" aria-hidden="true">
+          <span>Lu</span><span>Ouvrage</span><span>Priorité</span><span>Passages ciblés</span>
+        </div>
+        <div id="books"></div>
+        <div class="pagination" id="bookPagination" role="group" aria-label="Pages de la bibliothèque">
+          <button class="chip" type="button" id="bookPrev">Précédent</button>
+          <span id="bookPage" aria-live="polite"></span>
+          <button class="chip" type="button" id="bookNext">Suivant</button>
+        </div>
+      </section>
 
-      <!-- Sauvegarde : conservation du format d'échange et des identifiants V3. -->
-      <details class="warn" id="sync">
-        <summary>Sauvegarde de la progression</summary>
+      <section data-view="analyses" aria-labelledby="analyses" hidden>
+        <h1 class="view-title" id="analyses" tabindex="-1">Sources & analyses</h1>
+        <p class="sub">Articles, données, rapports, presse et textes juridiques. Les ouvrages liés renvoient aux identifiants E de la bibliothèque.</p>
+        <div class="catalog-toolbar">
+          <div class="finder">
+            <label class="sr-only" for="sourceSearch">Rechercher une source</label>
+            <input id="sourceSearch" type="search" placeholder="Rechercher : sujet, auteur, identifiant…" autocomplete="off">
+          </div>
+          <details class="filter-disclosure" id="sourceFilters">
+            <summary id="sourceFilterSummary">Filtres <span id="sourceFilterBadge" class="filter-badge" hidden></span></summary>
+            <div class="filter-panel">
+              <div class="filter-grid" role="group" aria-label="Filtres des sources">
+                <label>Nature de la source<select id="fs"></select></label>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="text-button" id="sourceReset">Réinitialiser</button>
+                <button type="button" class="chip action-primary" id="sourceCloseFilters">Terminé</button>
+              </div>
+            </div>
+          </details>
+        </div>
+        <p id="sourceActiveFilters" class="active-filters" hidden></p>
+        <div class="result-bar">
+          <p id="sourceCount" class="result-count" role="status" aria-live="polite" tabindex="-1"></p>
+        </div>
+        <div id="src"></div>
+        <div class="pagination" id="sourcePagination" role="group" aria-label="Pages des sources">
+          <button class="chip" type="button" id="sourcePrev">Précédent</button>
+          <span id="sourcePage" aria-live="polite"></span>
+          <button class="chip" type="button" id="sourceNext">Suivant</button>
+        </div>
+      </section>
+
+      <nav id="studyNav" class="study-nav" aria-label="Sections d’étude" hidden>
+        <a href="#methode" data-study="methode">Méthode</a>
+        <a href="#droit" data-study="droit">Droit positif</a>
+        <a href="#controverses" data-study="controverses">Controverses</a>
+      </nav>
+
+      <section data-view="methode" aria-labelledby="methode" hidden>
+        <h1 class="view-title" id="methode" tabindex="-1">Méthode de travail</h1>
+        <div class="tips" id="tips"></div>
+      </section>
+
+      <section data-view="droit" aria-labelledby="droit" hidden>
+        <h1 class="view-title" id="droit" tabindex="-1">Droit positif</h1>
+        <p class="sub">À vérifier avant toute conclusion.</p>
+        <div class="legal-notes"><ul>
+<li><b>CVIM (1980)</b> : contrôler les États parties, les réserves, les art. 1 et 6, puis les questions exclues.</li>
+<li><b>Rome I (593/2008)</b> et <b>Bruxelles I bis (1215/2012)</b> : loi applicable et compétence sont deux questions distinctes ; consulter la version consolidée sur EUR-Lex, l’arbitrage étant hors champ de Bruxelles I bis.</li>
+<li><b>Principes UNIDROIT (2016)</b> : droit souple, sans force obligatoire automatique ; tout dépend de l’incorporation et du forum.</li>
+<li><b>Pilier Deux OCDE/G20</b> et <b>Bâle III</b> : règles-modèles et chronologie de presse ne valent pas droit national ; vérifier la transposition et la date.</li>
+<li>Plusieurs ISBN du classeur sont marqués « non vérifié » ; ne les citez pas sans contrôle. Cette fiche est un outil de travail, pas une source d’autorité juridique.</li>
+</ul></div>
+      </section>
+
+      <section data-view="controverses" aria-labelledby="controverses" hidden>
+        <h1 class="view-title" id="controverses" tabindex="-1">Controverses à plaider</h1>
+        <p class="sub">Défendre chaque camp, puis réfuter sa propre position.</p>
+        <p id="controversyCount" class="result-count" role="status" aria-live="polite" tabindex="-1"></p>
+        <div id="cont"></div>
+        <div class="pagination" id="controversyPagination" role="group" aria-label="Pages des controverses">
+          <button class="chip" type="button" id="controversyPrev">Précédent</button>
+          <span id="controversyPage" aria-live="polite"></span>
+          <button class="chip" type="button" id="controversyNext">Suivant</button>
+        </div>
+      </section>
+
+      <section data-view="sauvegarde" aria-labelledby="sauvegarde" hidden>
+        <h1 class="view-title" id="sauvegarde" tabindex="-1">Sauvegarde</h1>
+        <div class="backup-panel" id="sync">
         <p class="sub">Chaque appareil garde sa propre progression. Exportez ici, importez là : les cases cochées sur l’un ou l’autre sont fusionnées.</p>
         <div class="chips">
           <button type="button" class="chip" id="bCopy">Copier mon code</button>
@@ -74,53 +220,10 @@
           <button type="button" class="chip" id="bImp">Importer le code</button>
         </div>
         <div id="syncMsg" role="status" aria-live="polite"></div>
-      </details>
-
-      <div class="finder">
-        <label for="bookSearch">Rechercher un ouvrage</label>
-        <input id="bookSearch" type="search" placeholder="Titre, auteur, identifiant…" autocomplete="off">
       </div>
-      <div class="chips" id="fp" role="group" aria-label="Priorité"></div>
-      <div class="chips" id="fd" role="group" aria-label="Domaine"></div>
-      <p id="bookCount" class="result-count" role="status" aria-live="polite"></p>
-      <div id="books"></div>
-    </section>
-
-    <section aria-labelledby="analyses">
-      <h2 id="analyses">Analyses, presse et droit positif</h2>
-      <p class="sub">27 sources : articles, données, rapports, presse et textes juridiques. Les ouvrages liés renvoient aux identifiants E de la bibliothèque.</p>
-      <div class="finder">
-        <label for="sourceSearch">Rechercher une source</label>
-        <input id="sourceSearch" type="search" placeholder="Sujet, auteur, source, identifiant…" autocomplete="off">
-      </div>
-      <div class="chips" id="fs" role="group" aria-label="Nature de la source"></div>
-      <p id="sourceCount" class="result-count" role="status" aria-live="polite"></p>
-      <div id="src"></div>
-    </section>
-
-    <section aria-labelledby="methode">
-      <h2 id="methode">Méthode pour étudier efficacement</h2>
-      <div class="tips" id="tips"></div>
-    </section>
-
-    <section aria-labelledby="droit">
-      <h2 id="droit">Droit positif : à vérifier avant toute conclusion</h2>
-      <div class="warn"><ul>
-<li><b>CVIM (1980)</b> : contrôler les États parties, les réserves, les art. 1 et 6, puis les questions exclues.</li>
-<li><b>Rome I (593/2008)</b> et <b>Bruxelles I bis (1215/2012)</b> : loi applicable et compétence sont deux questions distinctes ; consulter la version consolidée sur EUR-Lex, l’arbitrage étant hors champ de Bruxelles I bis.</li>
-<li><b>Principes UNIDROIT (2016)</b> : droit souple, sans force obligatoire automatique ; tout dépend de l’incorporation et du forum.</li>
-<li><b>Pilier Deux OCDE/G20</b> et <b>Bâle III</b> : règles-modèles et chronologie de presse ne valent pas droit national ; vérifier la transposition et la date.</li>
-<li>Plusieurs ISBN du classeur sont marqués « non vérifié » ; ne les citez pas sans contrôle. Cette fiche est un outil de travail, pas une source d’autorité juridique.</li>
-</ul></div>
-    </section>
-
-    <section aria-labelledby="controverses">
-      <h2 id="controverses">Douze controverses à plaider</h2>
-      <p class="sub">Défendre chaque camp, puis réfuter sa propre position.</p>
-      <div id="cont"></div>
-    </section>
-
-    <footer>Source : « Bibliothèque de travail — Économie, droit & finance », sélection au 16 décembre 2026. Les conseils de méthode sont des suggestions pédagogiques ; les thèses et limites du classeur sont des synthèses interprétatives, non des citations.</footer>
-  </main>
+        <a href="#bibliotheque" class="chip section-action">Retour à la bibliothèque</a>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

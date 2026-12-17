@@ -1,6 +1,6 @@
 /**
- * Fiche de lectures — V4
- * Presentation, filters, progress persistence and the existing V1 backup format.
+ * Fiche de lectures — V5.1
+ * Page navigation, paginated indexes, progress and the existing backup format.
  * Educational content is maintained separately in data.js.
  * No framework, external network requests or runtime package dependencies.
  */
@@ -14,6 +14,7 @@
   const BACKUP_VERSION = 1;
   const MAX_IMPORT_BYTES = 64 * 1024;
   const CIRCUMFERENCE = 2 * Math.PI * 15;
+  const PAGE_SIZE = { book: 8, source: 8, controversy: 6 };
   const bookIds = new Set(books.map(book => book.id));
   const domainColors = new Map(Object.values(domains).map(({ label, color }) => [label, color]));
 
@@ -35,9 +36,14 @@
     priority: "",
     domain: "",
     sourceType: "",
+    completion: "",
     bookQuery: "",
     sourceQuery: ""
   };
+
+  // Pagination is session-only. The reader's permanent completion state keeps
+  // the existing V3/V4 localStorage key and exchange format.
+  const pages = { book: 1, source: 1, controversy: 1 };
 
   /* 01. Progress storage and backup validation ------------------------------ */
 
@@ -83,6 +89,10 @@
     elements.progress.textContent = count + " / " + total;
     elements.arc.style.strokeDasharray = String(CIRCUMFERENCE);
     elements.arc.style.strokeDashoffset = String(total ? CIRCUMFERENCE * (1 - count / total) : CIRCUMFERENCE);
+    $("#navProgress").textContent = count + " / " + total + " lus";
+    $("#dashboardBooks").textContent = count + " / " + total + " ouvrages lus";
+    $("#dashboardSources").textContent = sources.length + " sources à consulter";
+    updateResume();
   }
 
   function createBackup() {
@@ -165,72 +175,271 @@
       source.title, source.date, source.related, source.usage].join(" "))
   }));
 
-  /* 03. Filters ---------------------------------------------------------------
-     Buttons are created once. Updating aria-pressed in place preserves keyboard
-     focus, unlike rebuilding both filter groups after each selection. */
+  /* 03. Navigation and filters -----------------------------------------------
+     Fragment routing means each view has a link, browser Back/Forward works,
+     and GitHub Pages/file:// need no rewrite rules or framework. */
 
-  function mountFilters(container, items, stateKey, onChange) {
-    const buttons = new Map();
+  const routes = {
+    accueil: "Accueil",
+    plan: "Plan",
+    bibliotheque: "Bibliothèque",
+    analyses: "Sources & analyses",
+    methode: "Méthode",
+    droit: "Droit positif",
+    controverses: "Controverses",
+    sauvegarde: "Sauvegarde"
+  };
+  const studyRoutes = new Set(["methode", "droit", "controverses"]);
+  const views = [...document.querySelectorAll("[data-view]")];
+  const navLinks = [...document.querySelectorAll("[data-nav]")];
+  const studyLinks = [...document.querySelectorAll("[data-study]")];
+  let activeRoute = "accueil";
 
-    function updatePressed() {
-      for (const [value, button] of buttons) {
-        button.setAttribute("aria-pressed", String(filters[stateKey] === value));
+  function showRoute(moveFocus = false) {
+    const requested = location.hash.slice(1);
+    const route = Object.prototype.hasOwnProperty.call(routes, requested) ? requested : "accueil";
+    activeRoute = route;
+    $("#bookFilters").open = false;
+    $("#sourceFilters").open = false;
+    const study = studyRoutes.has(route);
+
+    for (const view of views) view.hidden = view.dataset.view !== route;
+    $("#studyNav").hidden = !study;
+
+    for (const link of navLinks) {
+      const current = link.dataset.nav === (study ? "etude" : route);
+      if (current) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+
+    for (const link of studyLinks) {
+      if (link.dataset.study === route) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+
+    document.title = routes[route] + " — Lectures de décembre";
+    if (moveFocus) {
+      $("#" + route).focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function goTo(route) {
+    if (activeRoute === route && location.hash === "#" + route) showRoute(true);
+    else location.hash = route;
+  }
+
+  function mountNavigation() {
+    window.addEventListener("hashchange", () => showRoute(true));
+    $(".skip-link").addEventListener("click", event => {
+      event.preventDefault();
+      $("#main-content").focus();
+    });
+    showRoute();
+  }
+
+  function mountSelect(selector, items, stateKey, onChange) {
+    const select = $(selector);
+    for (const { value, label } of items) {
+      const option = make("option", { text: label });
+      option.value = value;
+      select.append(option);
+    }
+    select.value = filters[stateKey];
+    select.addEventListener("change", event => {
+      filters[stateKey] = event.target.value;
+      onChange();
+    });
+  }
+
+  function refreshBooks() {
+    pages.book = 1;
+    updateFilterSummary();
+    renderBooks();
+  }
+
+  function refreshSources() {
+    pages.source = 1;
+    updateFilterSummary();
+    renderSources();
+  }
+
+  function updateFilterSummary() {
+    const bookLabels = [
+      filters.priority ? priorities[filters.priority].label : "",
+      filters.domain ? domains[filters.domain].label : "",
+      filters.completion ? (filters.completion === "read" ? "Lus" : "À lire") : ""
+    ].filter(Boolean);
+    const sourceLabels = [filters.sourceType].filter(Boolean);
+
+    for (const [prefix, labels] of [["book", bookLabels], ["source", sourceLabels]]) {
+      const badge = $("#" + prefix + "FilterBadge");
+      const summary = $("#" + prefix + "ActiveFilters");
+      badge.hidden = labels.length === 0;
+      badge.textContent = String(labels.length);
+      summary.hidden = labels.length === 0;
+      summary.textContent = labels.join(" · ");
+    }
+  }
+
+  function closeFilterPanel(prefix) {
+    $("#" + prefix + "Filters").open = false;
+    $("#" + prefix + "FilterSummary").focus();
+  }
+
+  function mountFilterPanels() {
+    $("#bookReset").addEventListener("click", () => {
+      filters.priority = filters.domain = filters.completion = "";
+      $("#fp").value = $("#fd").value = $("#fc").value = "";
+      refreshBooks();
+    });
+    $("#sourceReset").addEventListener("click", () => {
+      filters.sourceType = "";
+      $("#fs").value = "";
+      refreshSources();
+    });
+
+    document.addEventListener("pointerdown", event => {
+      for (const prefix of ["book", "source"]) {
+        const panel = $("#" + prefix + "Filters");
+        if (panel.open && !panel.contains(event.target)) panel.open = false;
+      }
+    });
+
+    for (const prefix of ["book", "source"]) {
+      $("#" + prefix + "CloseFilters").addEventListener("click", () => closeFilterPanel(prefix));
+      $("#" + prefix + "Filters").addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeFilterPanel(prefix);
+        }
+      });
+    }
+  }
+
+  function mountTheme() {
+    const control = $("#themeChoice");
+    const allowed = new Set(["auto", "light", "dark"]);
+    const themeKey = "lect-dec26-theme";
+    let saved = "auto";
+    try { saved = localStorage.getItem(themeKey) || "auto"; } catch {}
+    control.value = allowed.has(saved) ? saved : "auto";
+
+    function applyTheme() {
+      if (control.value === "auto") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", control.value);
+
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+        const dark = control.value === "dark" ||
+          (control.value === "auto" && (meta.getAttribute("media") || "").includes("dark"));
+        meta.setAttribute("content", dark ? "#1b221e" : "#f8f7f2");
       }
     }
 
-    for (const { value, label, color } of items) {
-      const button = make("button", { className: "chip", text: label, color });
-      button.type = "button";
-      button.addEventListener("click", () => {
-        filters[stateKey] = filters[stateKey] === value ? "" : value;
-        updatePressed();
-        onChange();
-      });
-      buttons.set(value, button);
-      container.append(button);
-    }
-
-    updatePressed();
+    applyTheme();
+    control.addEventListener("change", () => {
+      applyTheme();
+      try { localStorage.setItem(themeKey, control.value); } catch {}
+    });
   }
 
   function mountFilterControls() {
-    mountFilters($("#fp"), [
+    mountSelect("#fp", [
       { value: "", label: "Toutes" },
-      ...Object.entries(priorities).map(([id, entry]) => ({
-        value: id, label: entry.label, color: entry.color
-      }))
-    ], "priority", renderBooks);
+      ...Object.entries(priorities).map(([id, entry]) => ({ value: id, label: entry.label }))
+    ], "priority", refreshBooks);
 
-    mountFilters($("#fd"), [
+    mountSelect("#fd", [
       { value: "", label: "Tous domaines" },
-      ...Object.entries(domains).map(([id, entry]) => ({
-        value: id, label: entry.label, color: entry.color
-      }))
-    ], "domain", renderBooks);
+      ...Object.entries(domains).map(([id, entry]) => ({ value: id, label: entry.label }))
+    ], "domain", refreshBooks);
+
+    mountSelect("#fc", [
+      { value: "", label: "Tous" },
+      { value: "unread", label: "À lire" },
+      { value: "read", label: "Lus" }
+    ], "completion", refreshBooks);
 
     const sourceTypes = [...new Set(sources.map(source => source.type))];
-    mountFilters($("#fs"), [
+    mountSelect("#fs", [
       { value: "", label: "Toutes natures" },
       ...sourceTypes.map(type => ({ value: type, label: type }))
-    ], "sourceType", renderSources);
+    ], "sourceType", refreshSources);
 
     $("#bookSearch").addEventListener("input", event => {
       filters.bookQuery = event.target.value;
-      renderBooks();
+      refreshBooks();
     });
 
     $("#sourceSearch").addEventListener("input", event => {
       filters.sourceQuery = event.target.value;
-      renderSources();
+      refreshSources();
+    });
+
+    // A suggested next reading is deterministic: first unread priority-1 item,
+    // then the first remaining item. It is not a new editorial ranking.
+    $("#resumeBook").addEventListener("click", () => {
+      const book = nextReading();
+      if (!book) return;
+      filters.priority = "";
+      filters.domain = "";
+      filters.completion = "unread";
+      filters.bookQuery = book.id;
+      $("#fp").value = "";
+      $("#fd").value = "";
+      $("#fc").value = "unread";
+      $("#bookSearch").value = book.id;
+      refreshBooks();
+      goTo("bibliotheque");
     });
   }
 
-  /* 04. Book rendering ------------------------------------------------------ */
+  function nextReading() {
+    return books.find(book => book.priority === 1 && !completed.has(book.id)) ||
+      books.find(book => !completed.has(book.id));
+  }
+
+  function updateResume() {
+    const next = nextReading();
+    $("#resumeLabel").textContent = next?.priority === 1 ? "Prochaine lecture fondamentale" : "Prochaine lecture";
+    $("#resumeTitle").textContent = next ? next.title : "Toutes les lectures sont terminées.";
+    $("#resumeAuthor").textContent = next ? next.author + " · " + next.id : "";
+    $("#resumeBook").disabled = !next;
+  }
+
+  /* 04. Pagination ----------------------------------------------------------
+     Keep pages small on all screens. Recalculate boundaries after filters,
+     search or progress changes; no blank final pages after an item disappears. */
+
+  function paginate(key, entries) {
+    const size = PAGE_SIZE[key];
+    const total = Math.max(1, Math.ceil(entries.length / size));
+    pages[key] = Math.min(Math.max(1, pages[key]), total);
+    const start = (pages[key] - 1) * size;
+    $("#" + key + "Pagination").hidden = total === 1;
+    $("#" + key + "Prev").disabled = pages[key] === 1;
+    $("#" + key + "Next").disabled = pages[key] === total;
+    $("#" + key + "Page").textContent = "Page " + pages[key] + " / " + total;
+    return { start, entries: entries.slice(start, start + size) };
+  }
+
+  function mountPaginator(key, render, countSelector) {
+    for (const [direction, suffix] of [[-1, "Prev"], [1, "Next"]]) {
+      $("#" + key + suffix).addEventListener("click", () => {
+        pages[key] += direction;
+        render();
+        const count = $(countSelector);
+        count.focus({ preventScroll: true });
+        count.scrollIntoView({ block: "start" });
+      });
+    }
+  }
+
+  /* 05. Book rendering ------------------------------------------------------ */
 
   function createBookRow(book) {
     const row = make("label", {
-      className: completed.has(book.id) ? "book done" : "book",
-      color: domains[book.domain].color
+      className: completed.has(book.id) ? "book done" : "book"
     });
 
     const checkbox = make("input");
@@ -238,18 +447,21 @@
     checkbox.checked = completed.has(book.id);
     checkbox.setAttribute("aria-label", "Ouvrage lu : " + book.title + " — " + book.author);
 
-    const body = make("div");
-    const reading = make("div", { className: "r book-reading" });
+    const body = make("div", { className: "book-main" });
     const priority = make("span", { className: "p priority-tag", text: priorities[book.priority].label });
-    priority.style.backgroundColor = priorities[book.priority].color;
+    priority.setAttribute("data-priority", String(book.priority));
 
-    reading.append(priority, document.createTextNode(book.reading));
     body.append(
       make("div", { className: "t book-title", text: book.title }),
-      make("div", { className: "a book-author", text: book.author + ", " + book.id }),
-      reading
+      make("div", { className: "a book-author", text: book.author + " · " + book.id })
     );
-    row.append(checkbox, body);
+
+    row.append(
+      checkbox,
+      body,
+      priority,
+      make("div", { className: "r book-reading", text: book.reading })
+    );
 
     // Updating one row does not destroy filters, scroll position or other rows.
     checkbox.addEventListener("change", () => {
@@ -258,19 +470,45 @@
       saveProgress();
       row.classList.toggle("done", checkbox.checked);
       updateProgress();
+      // Checked items disappear only if a completion filter requests that.
+      if (filters.completion) {
+        renderBooks();
+        elements.bookCount.focus({ preventScroll: true });
+      }
     });
 
     return row;
+  }
+
+  function domainHeading(label, color) {
+    return make("h2", { className: "domain-heading", text: label, color });
+  }
+
+  function appendGrouped(fragment, entries, describe, render) {
+    let previous = null;
+    for (const entry of entries) {
+      const domain = describe(entry);
+      if (domain.label !== previous) {
+        fragment.append(domainHeading(domain.label, domain.color));
+        previous = domain.label;
+      }
+      fragment.append(render(entry));
+    }
   }
 
   function renderBooks() {
     const visible = bookIndex.filter(({ book, search }) =>
       (!filters.priority || String(book.priority) === filters.priority) &&
       (!filters.domain || book.domain === filters.domain) &&
+      (!filters.completion || completed.has(book.id) === (filters.completion === "read")) &&
       matchesQuery(search, filters.bookQuery)
     );
 
-    elements.bookCount.textContent = visible.length + " / " + books.length + " ouvrages";
+    const page = paginate("book", visible);
+    $("#bookColumns").hidden = visible.length === 0;
+    elements.bookCount.textContent = visible.length
+      ? (page.start + 1) + "–" + (page.start + page.entries.length) + " sur " + visible.length + " ouvrages"
+      : "0 ouvrage";
 
     if (!visible.length) {
       emptyMessage(elements.books, "Aucun ouvrage correspondant. Modifiez la recherche ou les filtres.");
@@ -278,11 +516,13 @@
     }
 
     const fragment = document.createDocumentFragment();
-    for (const { book } of visible) fragment.append(createBookRow(book));
+    appendGrouped(fragment, page.entries,
+      ({ book }) => domains[book.domain],
+      ({ book }) => createBookRow(book));
     elements.books.replaceChildren(fragment);
   }
 
-  /* 05. Sources, study plan and exercises ----------------------------------- */
+  /* 06. Sources, study plan and exercises ----------------------------------- */
 
   function createNote(entry, className) {
     const note = make("article", { className, color: entry.color });
@@ -301,18 +541,22 @@
   }
 
   function createSource(source) {
-    const details = make("details", { color: domainColors.get(source.domain) || "var(--d-T)" });
-    const metadata = paragraph(
-      source.author + ", " + source.date + ". ",
-      source.type + ". Liés : " + source.related + ". Accès : " + source.access + "."
+    const details = make("details", { className: "source-entry" });
+    const summary = make("summary", { className: "entry-summary" });
+    const identity = make("div", { className: "entry-identity" });
+    identity.append(
+      make("span", { className: "entry-title", text: source.title }),
+      make("span", { className: "entry-meta", text: source.author + " · " + source.date + " · " + source.id })
     );
-
-    details.append(
-      make("summary", { text: source.title }),
-      metadata,
+    summary.append(identity, make("span", { className: "source-type", text: source.type }));
+    const content = make("div", { className: "entry-body" });
+    content.append(
+      paragraph("Ouvrages liés : ", source.related),
+      paragraph("Accès : ", source.access),
       paragraph("Usage : ", source.usage),
       paragraph("Précaution : ", source.caution)
     );
+    details.append(summary, content);
 
     const href = safeLink(source.url);
     if (href) {
@@ -322,7 +566,7 @@
       link.rel = "noopener noreferrer";
       const line = make("p");
       line.append(link);
-      details.append(line);
+      content.append(line);
     }
 
     return details;
@@ -334,7 +578,10 @@
       matchesQuery(search, filters.sourceQuery)
     );
 
-    elements.sourceCount.textContent = visible.length + " / " + sources.length + " sources";
+    const page = paginate("source", visible);
+    elements.sourceCount.textContent = visible.length
+      ? (page.start + 1) + "–" + (page.start + page.entries.length) + " sur " + visible.length + " sources"
+      : "0 source";
 
     if (!visible.length) {
       emptyMessage(elements.sources, "Aucune source correspondante. Modifiez la recherche ou le filtre.");
@@ -342,7 +589,9 @@
     }
 
     const fragment = document.createDocumentFragment();
-    for (const { source } of visible) fragment.append(createSource(source));
+    appendGrouped(fragment, page.entries,
+      ({ source }) => ({ label: source.domain, color: domainColors.get(source.domain) || "var(--d-law)" }),
+      ({ source }) => createSource(source));
     elements.sources.replaceChildren(fragment);
   }
 
@@ -350,17 +599,32 @@
     $("#weeks").replaceChildren(...weeks.map(entry => createNote(entry, "wk")));
     $("#tips").replaceChildren(...tips.map(entry => createNote(entry, "tip")));
 
-    $("#cont").replaceChildren(...controversies.map(entry => {
-      const details = make("details");
-      details.append(
-        make("summary", { text: entry.title }),
-        paragraph(entry.authors + ". ", "Exercice : " + entry.exercise)
+    renderControversies();
+  }
+
+  function renderControversies() {
+    const page = paginate("controversy", controversies);
+    $("#controversyCount").textContent = (page.start + 1) + "–" + (page.start + page.entries.length) + " sur " + controversies.length + " exercices";
+    $("#cont").replaceChildren(...page.entries.map((entry, index) => {
+      const details = make("details", { className: "controversy-entry" });
+      const summary = make("summary", { className: "entry-summary" });
+      const identity = make("div", { className: "entry-identity" });
+      identity.append(
+        make("span", { className: "entry-title", text: entry.title }),
+        make("span", { className: "entry-meta", text: entry.authors })
       );
+      summary.append(make("span", {
+        className: "exercise-number",
+        text: String(page.start + index + 1).padStart(2, "0")
+      }), identity);
+      const content = make("div", { className: "entry-body" });
+      content.append(paragraph("Exercice : ", entry.exercise));
+      details.append(summary, content);
       return details;
     }));
   }
 
-  /* 06. Backup controls ----------------------------------------------------- */
+  /* 07. Backup controls ----------------------------------------------------- */
 
   function setMessage(text) {
     elements.syncMessage.textContent = text;
@@ -418,14 +682,21 @@
     $("#bImp").addEventListener("click", () => tryImport(elements.backupField.value.trim()));
   }
 
-  /* 07. Startup and PWA registration ---------------------------------------- */
+  /* 08. Startup and PWA registration ---------------------------------------- */
 
   renderStudyNotes();
   mountFilterControls();
+  mountFilterPanels();
+  mountTheme();
+  updateFilterSummary();
   mountBackupControls();
   renderBooks();
   renderSources();
   updateProgress();
+  mountPaginator("book", renderBooks, "#bookCount");
+  mountPaginator("source", renderSources, "#sourceCount");
+  mountPaginator("controversy", renderControversies, "#controversyCount");
+  mountNavigation();
 
   // Keep the app usable from file://. Service workers require a secure context
   // (HTTPS, or localhost for development). Register without blocking the UI.

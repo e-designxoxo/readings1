@@ -54,7 +54,7 @@ function request(url, mode = "cors", method = "GET") {
   stored.set("lectures-v4", new Map());
   stored.set(prefix + "old", new Map());
   await lifecycle("install");
-  assert.equal(stored.get(prefix + "v4.0.0").size, 7);
+  assert.equal(stored.get(prefix + "v5.1.0").size, 7);
   await lifecycle("activate");
   assert.deepEqual(deleted, [prefix + "old"]);
   assert.ok(stored.has("unrelated-app-cache"));
@@ -69,7 +69,7 @@ function request(url, mode = "cors", method = "GET") {
   assert.equal(request(scope + "app.js", "cors", "POST"), undefined);
 
   // A missing shell response may fetch that asset; it is never replaced with HTML.
-  stored.get(prefix + "v4.0.0").delete(scope + "app.js");
+  stored.get(prefix + "v5.1.0").delete(scope + "app.js");
   assert.equal(await request(scope + "app.js"), "network:" + scope + "app.js");
   assert.deepEqual(fetched, [scope + "app.js"]);
   console.log("Service worker tests passed: shell, navigation, scoped eviction, asset fallback.");

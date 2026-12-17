@@ -1,8 +1,35 @@
-# Fiche de lectures — Décembre 2026 · V4.0.0 
+# Fiche de lectures — V5.1 · Édition
 
-Refonte design. 
-Le contenu éditorial (42 ouvrages,27 sources, 4 semaines, 8 conseils et 12 controverses), les identifiants
-des ouvrages et le format des sauvegardes sont conservés sans modification.
+Refonte visuelle et ergonomique fondée sur l'identité éditoriale de V4.
+Le contenu, les identifiants, les textes académiques et les sauvegardes sont
+conservés. Ni nouveau framework ni dépendance réseau pour l'interface.
+
+## Navigation
+
+| Destination | Contenu |
+|---|---|
+| Accueil | Progression, prochaine lecture fondamentale non lue, raccourcis |
+| Plan | Les quatre semaines |
+| Bibliothèque | Titres, auteurs, priorités et passages, regroupés par domaine |
+| Sources | Références, regroupées par domaine ; détails à ouvrir à la demande |
+| Étude | Méthode, droit positif, controverses |
+| Sauvegarde | Import/export, accessible depuis l'accueil et la bibliothèque |
+
+Le menu horizontal reste toujours accessible. Chaque vue a une adresse
+(par exemple `index.html#bibliotheque`) et fonctionne hors ligne avec le
+même shell. Les 42 ouvrages et 27 sources restent accessibles via la recherche,
+les filtres et la pagination (8 entrées par page, 6 controverses par page).
+Les filtres sont repliés par défaut ; le nombre et le libellé de ceux qui sont
+actifs sont visibles, et le bouton Réinitialiser ne supprime pas la recherche.
+Les domaines disposent de libellés explicites, distincts des trois priorités.
+
+Le choix de thème Auto / Clair / Sombre est mémorisé sur l'appareil, séparément
+de la progression. Le thème Auto suit le système. Les couleurs de priorité
+utilisent des couples fond/texte distincts dont les contrastes ont été vérifiés.
+
+La suggestion d'accueil conserve la première lecture fondamentale non cochée
+selon l'ordre initial, puis la première lecture restante. L'impression porte
+sur la vue et la page de résultats actuellement affichées.
 
 ## Démarrage
 
@@ -35,14 +62,13 @@ HTTPS. Le service worker requiert un contexte sécurisé (localhost est admis).
 | icons/ | Icônes d'origine optimisées, inchangées visuellement |
 | tests/ | Tests sans dépendances de la logique et du service worker |
 
-Ni framework, ni npm install, ni compilation, ni police distante. Le système est
-conçu pour fonctionner avec les polices présentes sur l'appareil.
+Ni framework, ni npm install, ni compilation, ni police distante. Le système fonctionne avec les polices présentes sur l'appareil.
 
-## Mise à jour depuis V3
+## Mise à jour depuis V3, V4 ou V5
 
-1. Dans V3, ouvrir **Sauvegarde de la progression** et exporter le JSON.
+1. Dans votre ancienne version, ouvrir **Sauvegarde de la progression** et exporter le JSON.
 2. Remplacer les fichiers de l'application dans le même dépôt et le même chemin
-   (notamment ajouter data.js — ce fichier est nouveau).
+   (ajouter data.js si vous venez de V3).
 3. Pour GitHub Pages, déployer index.html, styles.css, data.js, app.js, sw.js,
    manifest.webmanifest et le dossier icons/. README.md et tests/ sont facultatifs.
 4. Visiter le site en ligne ; laisser le nouveau cache se préparer.
@@ -87,14 +113,15 @@ node tests/app.test.cjs
 node tests/sw.test.cjs
 ```
 
-Les tests couvrent les données, la migration locale, le décompte, les filtres,
-la recherche, l'import/export, les erreurs de stockage, le cache et son isolation.
+Les tests couvrent les routes, les liens directs, la pagination, les données,
+la migration locale, le décompte, les filtres repliés, les thèmes, la recherche, l'import/export,
+les erreurs de stockage, le cache et son isolation.
 Ils simulent le DOM et le service worker ; ils ne constituent pas une validation
 sur un véritable navigateur.
 
 Avant une mise en ligne, contrôler sur iOS Safari et Chromium :
-- taille de 360–390 px et grand écran, thèmes clair et sombre ;
-- navigation clavier, lecture de la progression, sauvegarde et import ;
+- taille de 320–390 px et grand écran, thèmes Auto, Clair et Sombre ;
+- navigation clavier, Retour/Avancer, masthead fixe, panneau de filtres, pagination, sauvegarde et import ;
 - installation, premier chargement en ligne, réouverture hors ligne ;
 - migration d'une installation V3 avec progression existante.
 

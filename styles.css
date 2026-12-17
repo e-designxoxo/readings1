@@ -1,119 +1,159 @@
 /**
- * FICHE DE LECTURES — V4 / Paper & Ink
- * Architecture: tokens → base → layout → components → states → media.
- * No runtime CSS dependency. The V3 selector and domain-colour contracts
- * are retained so the stylesheet can also be used with the previous app.
- * --p* = reading priority (white text); --d-* = domain (dark text).
+ * FICHE DE LECTURES — V5.1 / Édition
+ *
+ * Original V4 identity, refined for daily academic work.
+ * The application owns the content; CSS owns layout, rhythm and visual states.
+ * No external fonts, framework, images or runtime styling dependencies.
+ *
+ * Tokens → foundations → navigation → page layouts → catalog → disclosures
+ * → responsive and print. Domain colours (--d-*) and priorities (--p*)
+ * are separate semantic systems. Colour is never the sole identifier.
  */
 
-/* ==========================================================================
-   01. DESIGN TOKENS
-   ========================================================================== */
+/* 01. DESIGN SYSTEM ---------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  /* Paper and text */
-  --desk: #eeeae2;
-  --sheet: #fdfbf6;
-  --card: #fffdf9;
-  --note: #f3efe6;
-  --ink: #292723;
-  --mut: #625e56;
-  --line: #ded8cd;
-  --rule: rgba(136, 121, 97, 0.12);
-  --margin: #e3c8b9;
-  --accent: #86513d;
-  --hl: #ead9b9;
-  --shadow: rgba(48, 37, 26, 0.07);
-  --focus: #8c4e35;
-  --active: #39342d;
-  --active-ink: #fffdf9;
-  --domain-ink: #292723;
-  --priority-ink: #ffffff;
+  /* Warm paper, green-black ink, forest green and muted brass. */
+  --desk: #f2f1eb;
+  --sheet: #f8f7f2;
+  --card: #fffefa;
+  --note: #eeefe7;
+  --ink: #202722;
+  --mut: #535e57;
+  --line: #d7dcd3;
+  --control-line: #869087;
+  --accent: #24543f;
+  --accent-soft: #dce8df;
+  --gold: #8c6736;
+  --focus: #1d6c98;
+  --mast: rgba(248, 247, 242, 0.94);
+  --shadow: 0 14px 36px rgba(32, 39, 34, 0.11);
 
-  /* Priority: darker inks keep the badge labels legible on both themes. */
-  --p1: #963e3c;
-  --p2: #465e82;
-  --p3: #38664f;
+  /* Cover has its own contrast scheme, independent of OS theme. */
+  --hero-bg: #193a2e;
+  --hero-ink: #fffdf5;
+  --hero-mut: #d7e3d8;
+  --hero-track: #668676;
+  --hero-accent: #e4c797;
 
-  /* Domain: independent, consistently muted highlighter colours. */
-  --d-F: #e9c5cc; /* Fondements */
-  --d-G: #d7cce5; /* Guides Smith */
-  --d-C: #e9bfb1; /* Commerce international */
-  --d-M: #ebd8a8; /* Macro et action publique */
-  --d-I: #cbd9ed; /* Institutions et développement */
-  --d-X: #c1dfe0; /* Finance et crises */
-  --d-K: #c9ddc9; /* Capital et fiscalité */
-  --d-T: #e7cfb4; /* Manuels et méthodes */
+  /* Priority: the text label and hue communicate the same meaning. */
+  --p1: #96384d;
+  --p2: #315d92;
+  --p3: #326c4c;
+  --p1-bg: #f5e4e9;
+  --p1-ink: #85283e;
+  --p2-bg: #e4edf9;
+  --p2-ink: #234f84;
+  --p3-bg: #e3f0e5;
+  --p3-ink: #285d3e;
 
-  /* Type and layout — system fallbacks work without connection. */
+  /* Independent domain colours. Labels are always shown alongside them. */
+  --d-F: #b75a75; /* Fondements */
+  --d-G: #8969bb; /* Guides Smith */
+  --d-C: #c57944; /* Commerce international */
+  --d-M: #a8862f; /* Macro et action publique */
+  --d-I: #4775b6; /* Institutions et développement */
+  --d-X: #318d9b; /* Finance et crises */
+  --d-K: #508a55; /* Capital et fiscalité */
+  --d-T: #947152; /* Manuels et méthodes */
+  --d-law: #687879;
+
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --hand: var(--sans); /* Legacy hook; body copy is no longer handwritten. */
-  --page-width: 900px;
-  --gutter: clamp(20px, 5vw, 56px);
-  --radius: 4px;
+  --page-width: 1160px;
+  --gutter: clamp(18px, 4vw, 44px);
+  --radius-sm: 5px;
+  --radius-md: 10px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --section-gap: clamp(34px, 5vw, 52px);
 }
 
-/* Respect device preference unless an explicit light theme is chosen.
-   Static colour declarations intentionally avoid requiring light-dark(). */
+/* Static token values intentionally keep the theme compatible with
+   browsers that do not implement light-dark(). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --desk: #191816;
-    --sheet: #25231f;
-    --card: #2b2924;
-    --note: #312e28;
-    --ink: #f1ece2;
-    --mut: #bfb7aa;
-    --line: #4b463d;
-    --rule: rgba(220, 205, 176, 0.07);
-    --margin: #785648;
-    --accent: #e4ad90;
-    --hl: #635336;
-    --shadow: rgba(0, 0, 0, 0.15);
-    --focus: #efb99a;
-    --active: #e4d8c6;
-    --active-ink: #25231f;
+    --desk: #151a17;
+    --sheet: #1b221e;
+    --card: #232d27;
+    --note: #28352d;
+    --ink: #f5f2e9;
+    --mut: #becac1;
+    --line: #3c4c41;
+    --control-line: #77877b;
+    --accent: #b6d5bd;
+    --accent-soft: #304337;
+    --gold: #e1bc83;
+    --focus: #a9d8f6;
+    --mast: rgba(27, 34, 30, 0.94);
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+    --hero-bg: #294638;
+    --hero-track: #789a83;
+    --p1-bg: #472b33;
+    --p1-ink: #ffc9d4;
+    --p2-bg: #273e56;
+    --p2-ink: #bfd9fc;
+    --p3-bg: #2a4938;
+    --p3-ink: #b9e8c8;
+    --d-F: #e08ba3;
+    --d-G: #bca3ea;
+    --d-C: #e89a6d;
+    --d-M: #ddc46a;
+    --d-I: #8cafe7;
+    --d-X: #79cbd2;
+    --d-K: #8dcc96;
+    --d-T: #cba783;
+    --d-law: #94b5b4;
   }
 }
 
-/* Retain manual-theme compatibility for integrations setting data-theme. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --desk: #191816;
-  --sheet: #25231f;
-  --card: #2b2924;
-  --note: #312e28;
-  --ink: #f1ece2;
-  --mut: #bfb7aa;
-  --line: #4b463d;
-  --rule: rgba(220, 205, 176, 0.07);
-  --margin: #785648;
-  --accent: #e4ad90;
-  --hl: #635336;
-  --shadow: rgba(0, 0, 0, 0.15);
-  --focus: #efb99a;
-  --active: #e4d8c6;
-  --active-ink: #25231f;
+  --desk: #151a17;
+  --sheet: #1b221e;
+  --card: #232d27;
+  --note: #28352d;
+  --ink: #f5f2e9;
+  --mut: #becac1;
+  --line: #3c4c41;
+  --control-line: #77877b;
+  --accent: #b6d5bd;
+  --accent-soft: #304337;
+  --gold: #e1bc83;
+  --focus: #a9d8f6;
+  --mast: rgba(27, 34, 30, 0.94);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+  --hero-bg: #294638;
+  --hero-track: #789a83;
+  --p1-bg: #472b33;
+  --p1-ink: #ffc9d4;
+  --p2-bg: #273e56;
+  --p2-ink: #bfd9fc;
+  --p3-bg: #2a4938;
+  --p3-ink: #b9e8c8;
+  --d-F: #e08ba3;
+  --d-G: #bca3ea;
+  --d-C: #e89a6d;
+  --d-M: #ddc46a;
+  --d-I: #8cafe7;
+  --d-X: #79cbd2;
+  --d-K: #8dcc96;
+  --d-T: #cba783;
+  --d-law: #94b5b4;
 }
 
-/* ==========================================================================
-   02. DOCUMENT FOUNDATIONS
-   ========================================================================== */
+/* 02. DOCUMENT FOUNDATIONS -------------------------------------------- */
 
 html {
   box-sizing: border-box;
   min-height: 100%;
-  scroll-padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  scroll-padding-top: calc(128px + env(safe-area-inset-top, 0px));
 }
 
 *,
@@ -124,29 +164,33 @@ html {
 
 body {
   margin: 0;
-  padding-top: env(safe-area-inset-top, 0px);
   background: var(--desk);
   color: var(--ink);
-  font: 400 16px / 1.65 var(--sans);
+  font: 400 16px / 1.62 var(--sans);
+}
+
+.workspace {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--sheet);
 }
 
 main {
   width: 100%;
   max-width: var(--page-width);
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-width: 0;
   margin-inline: auto;
-  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px))
-    calc(48px + env(safe-area-inset-bottom, 0px))
+  padding: clamp(24px, 4vw, 44px)
+    max(var(--gutter), env(safe-area-inset-right, 0px))
+    calc(56px + env(safe-area-inset-bottom, 0px))
     max(var(--gutter), env(safe-area-inset-left, 0px));
-  background: var(--sheet);
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.18;
+  line-height: 1.2;
 }
 
 h1,
@@ -157,23 +201,11 @@ h2 {
 }
 
 h3 {
-  font: 650 1rem / 1.35 var(--sans);
+  font-weight: 650;
 }
 
-h2 {
-  width: fit-content;
-  max-width: 100%;
-  margin: var(--section-gap) 0 var(--space-4);
-  padding-inline-end: 6px;
-  background: linear-gradient(transparent 69%, var(--hl) 69% 92%, transparent 92%);
-  font-size: clamp(1.55rem, 3.5vw, 2.15rem);
-  overflow-wrap: anywhere;
-}
-
-.sub {
-  margin: -4px 0 var(--space-4);
-  color: var(--mut);
-  font-size: 0.9375rem;
+p {
+  margin: 0;
 }
 
 a {
@@ -184,173 +216,425 @@ a {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
 
-:where(button, input, textarea, summary, a):focus-visible {
+:where(button, input, select, textarea, summary, a):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
-/* Native controls and the hidden attribute must remain authoritative. */
 [hidden] {
   display: none !important;
 }
 
 ::selection {
-  background: var(--hl);
   color: var(--ink);
+  background: var(--accent-soft);
 }
 
-/* ==========================================================================
-   03. COVER, PROGRESS AND SECTION NAVIGATION
-   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
-.hero {
-  padding: clamp(38px, 7vw, 72px) 0 var(--space-5);
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.sub {
+  max-width: 72ch;
+  margin: 0 0 var(--space-5);
+  color: var(--mut);
+  font-size: 0.9375rem;
+}
+
+/* 03. MASTHEAD AND PRIMARY NAVIGATION -------------------------------- */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--sheet);
   border-bottom: 1px solid var(--line);
 }
 
+/* Optional translucency: the underlying paper is always a solid fallback. */
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .masthead {
+    background: var(--mast);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+.masthead-inner {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.masthead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  gap: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--ink);
+  font: 500 1.25rem / 1.15 var(--serif);
+  text-decoration: none;
+}
+
+.brand img {
+  flex: none;
+  border-radius: 6px;
+}
+
+.brand-period {
+  display: block;
+  margin-top: 2px;
+  color: var(--mut);
+  font: 500 0.625rem / 1.2 var(--sans);
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-3);
+}
+
+.nav-progress {
+  color: var(--mut);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.theme-select {
+  width: 84px;
+  min-height: 36px;
+  padding: 4px 5px;
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 0.78rem;
+}
+
+.primary-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.primary-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 45px;
+  padding: 5px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--mut);
+  font-size: clamp(0.75rem, 3vw, 0.875rem);
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.primary-nav a[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.label-desktop,
+.primary-nav .nav-backup {
+  display: none;
+}
+
+/* 04. EDITORIAL PAGE HIERARCHY --------------------------------------- */
+
+.hero {
+  display: grid;
+  gap: var(--space-4);
+  padding: clamp(24px, 4vw, 42px);
+  border-radius: var(--radius-md);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+}
+
 .hero h1 {
-  max-width: 15ch;
-  font-size: clamp(2.6rem, 7.6vw, 4.65rem);
-  line-height: 1.03;
-  letter-spacing: -0.05em;
-  overflow-wrap: anywhere;
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 5vw, 3.65rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
 }
 
 .hero p {
-  max-width: 54ch;
-  margin: var(--space-4) 0 0;
-  color: var(--mut);
-  font-size: 0.975rem;
+  max-width: 50ch;
+  color: var(--hero-mut);
+  font-size: 0.9375rem;
 }
 
-/* A restrained squared-paper motif is confined to the progress panel. */
 .ring {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  max-width: 420px;
-  margin-top: var(--space-5);
-  padding: 14px 16px;
-  background-color: var(--note);
-  background-image:
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-  background-size: 18px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  gap: 15px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hero-track);
 }
 
 .ring svg {
   flex: none;
-  max-width: 32%;
-}
-
-.ring svg circle:first-child {
-  stroke: var(--line);
-}
-
-#arc {
-  stroke: var(--accent);
+  max-width: 28%;
 }
 
 .ring b {
-  font: 500 1.85rem / 1.2 var(--serif);
+  font: 500 1.8rem / 1.15 var(--serif);
   font-variant-numeric: tabular-nums;
 }
 
 #pcs {
-  color: var(--mut);
+  color: var(--hero-mut);
+  font-size: 0.8125rem;
+}
+
+.view-title {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(2rem, 4vw, 3.05rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.view-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.inline-action {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dashboard-title {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 1.45rem;
+}
+
+.resume-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.resume-panel > div {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.resume-label {
+  margin: 0 0 5px;
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.resume-title {
+  font: 500 1.32rem / 1.3 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.resume-panel .sub {
+  margin: 5px 0 0;
   font-size: 0.875rem;
 }
 
-.section-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  padding-block: 12px 0;
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-.section-nav a {
-  display: inline-flex;
+.workspace-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 16px 16px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.workspace-title {
+  font: 500 1.12rem / 1.25 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.workspace-meta {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.workspace-arrow {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  color: var(--accent);
+}
+
+.dashboard-backup,
+.section-action {
+  margin-top: var(--space-5);
+}
+
+.dashboard-backup {
+  font-size: 0.875rem;
+}
+
+.study-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.study-nav a {
+  display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 42px;
+  border-bottom: 2px solid transparent;
   color: var(--mut);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
 }
 
-/* ==========================================================================
-   04. STUDY PLAN AND MARGINAL NOTES
-   ========================================================================== */
+.study-nav a[aria-current="page"] {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* 05. STUDY PLAN AND METHOD ----------------------------------------- */
 
 .weeks,
 .tips {
   display: grid;
-  gap: var(--space-3);
-}
-
-.wk,
-.tip {
-  min-width: 0;
-  padding: var(--space-4);
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  gap: var(--space-4);
 }
 
 .wk {
-  border-top: 4px solid var(--c, var(--d-T));
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--c, var(--d-T));
+  border-radius: var(--radius-sm);
+  background: var(--card);
 }
 
-.tip {
-  background: var(--note);
-  border-inline-start: 4px solid var(--c, var(--d-K));
-}
-
-.wk h3,
-.tip h3 {
-  font-size: 1.025rem;
+.wk h3 {
+  font: 500 1.25rem / 1.3 var(--serif);
 }
 
 .wk p,
-.tip p,
-details p {
-  margin: 6px 0 0;
+.tip p {
+  margin-top: var(--space-2);
   color: var(--mut);
   font-size: 0.9375rem;
 }
 
-/* ==========================================================================
-   05. FINDER, FILTER TABS AND INTERACTIVE CONTROLS
-   ========================================================================== */
-
-.finder {
-  display: grid;
-  gap: 6px;
-  margin: var(--space-4) 0 var(--space-2);
+.tip {
+  position: relative;
+  min-width: 0;
+  padding: 14px 0 16px 18px;
+  border-top: 1px solid var(--line);
 }
 
-.finder label {
-  color: var(--mut);
-  font-size: 0.8125rem;
-  font-weight: 650;
+.tip::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--d-T));
+}
+
+.tip h3 {
+  font-size: 1rem;
+}
+
+/* 06. CATALOG TOOLBAR — DISCLOSE FILTERS ON DEMAND ------------------- */
+
+.catalog-toolbar {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.finder {
+  min-width: 0;
 }
 
 .finder input,
+.filter-grid select,
 #tCode {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
+  font-size: 1rem;
 }
 
 .finder input::placeholder,
@@ -359,295 +643,656 @@ details p {
   opacity: 1;
 }
 
-.chips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 4px 4px 9px;
-  margin-inline: -4px;
-  scrollbar-width: thin;
+.filter-disclosure {
+  position: relative;
+  min-width: 0;
 }
 
+.filter-disclosure > summary,
 .chip {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  min-height: 44px;
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
-  font: 550 0.875rem / 1.25 var(--sans);
+  font: 600 0.875rem / 1.3 var(--sans);
   text-decoration: none;
   cursor: pointer;
 }
 
-.chip[aria-pressed="true"] {
-  border-color: var(--active);
-  background: var(--active);
-  color: var(--active-ink);
-  font-weight: 700;
+.filter-disclosure > summary {
+  list-style: none;
 }
 
-/* V3 applies --c inline. Priority uses inks; domain uses pastel paper. */
-#fp .chip[aria-pressed="true"][style*="--c"] {
-  border-color: var(--c);
-  background: var(--c);
-  color: var(--priority-ink);
+.filter-disclosure > summary::-webkit-details-marker {
+  display: none;
 }
 
-#fd .chip[aria-pressed="true"][style*="--c"] {
-  border-color: var(--c);
-  background: var(--c);
-  color: var(--domain-ink);
+.filter-disclosure[open] > summary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.filter-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  min-height: 21px;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--sheet);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(390px, calc(100vw - 2 * var(--gutter)));
+  padding: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+
+.filter-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.filter-grid label {
+  display: grid;
+  gap: 4px;
+  color: var(--mut);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.filter-grid select {
+  max-width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.text-button {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chip.action-primary {
+  border-color: var(--hero-bg);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.active-filters {
+  margin-top: var(--space-2);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.result-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 .result-count {
-  min-height: 1.4em;
-  margin: 0 0 var(--space-2);
   color: var(--mut);
   font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .empty-state {
-  padding-block: var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--line);
   color: var(--mut);
 }
 
-/* ==========================================================================
-   06. BOOK INDEX
-   ========================================================================== */
-
-/* Keep the legacy abbreviated selectors (.t/.a/.r/.p) as aliases.
-   New markup uses explicit, searchable, component-scoped names. */
-.book {
+.pagination {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-width: 0;
-  margin: 0;
-  padding: 16px 8px 16px 12px;
-  border: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: var(--space-5);
+  color: var(--mut);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination .chip {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+/* 07. LIBRARY — NAMED DOMAIN GROUPS AND ALIGNED READING ROWS ---------- */
+
+.domain-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: var(--space-5) 0 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  border-inline-start: 3px solid var(--c, var(--d-T));
-  background: transparent;
+  color: var(--ink);
+  font: 700 0.8125rem / 1.4 var(--sans);
+  letter-spacing: 0.015em;
+}
+
+.domain-heading::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c, var(--d-T));
+}
+
+/* Column labels are useful in the aligned desktop index, not on a phone. */
+.catalog-columns {
+  display: none;
+}
+
+/* The colour appears once at the group heading, not on every row. */
+.book {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 12px;
+  padding: 15px 3px;
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
 .book input {
-  flex: none;
-  width: 22px;
-  height: 22px;
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 19px;
+  height: 19px;
   margin: 2px 0 0;
-  accent-color: var(--accent);
+  border: 1.5px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--card);
   cursor: pointer;
 }
 
-.book > div {
+.book input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.book input:checked::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  margin-top: -2px;
+  border-left: 2px solid var(--sheet);
+  border-bottom: 2px solid var(--sheet);
+  transform: rotate(-45deg);
+}
+
+/* Keep the legacy abbreviated class names as compatibility aliases. */
+.book-main {
   min-width: 0;
 }
 
 .book-title,
 .t {
   color: var(--ink);
-  font: 500 1.18rem / 1.32 var(--serif);
+  font: 500 1.12rem / 1.3 var(--serif);
 }
 
 .book-author,
 .a {
-  margin-top: var(--space-1);
+  margin-top: 4px;
   color: var(--mut);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 .book-reading,
 .r {
-  margin-top: 6px;
+  grid-column: 2;
+  color: var(--mut);
   font-size: 0.875rem;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .priority-tag,
 .p {
-  display: inline-block;
+  grid-column: 2;
+  justify-self: start;
   max-width: 100%;
-  margin-inline-end: 7px;
-  padding: 1px 6px;
-  border-radius: 2px;
-  background: var(--p2);
-  color: var(--priority-ink);
-  font-size: 0.75rem;
-  font-weight: 650;
-  vertical-align: baseline;
-}
-
-.book.done {
-  background: var(--note);
-}
-
-.book.done :is(.book-title, .t) {
-  color: var(--mut);
-  text-decoration: line-through;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1px;
-}
-
-/* ==========================================================================
-   07. DISCLOSURES, SOURCES AND PROGRESSION BACKUP
-   ========================================================================== */
-
-details {
-  margin: 0;
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--line);
-  border-inline-start: 3px solid var(--c, transparent);
-}
-
-summary {
-  padding-block: 3px;
-  min-height: 40px;
-  color: var(--ink);
-  font-weight: 600;
-  line-height: 1.45;
-  cursor: pointer;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--p2-bg);
+  color: var(--p2-ink);
+  font: 650 0.75rem / 1.5 var(--sans);
   overflow-wrap: anywhere;
 }
 
-summary::marker {
-  color: var(--accent);
+.priority-tag[data-priority="1"] {
+  background: var(--p1-bg);
+  color: var(--p1-ink);
 }
 
-details[open] {
+.priority-tag[data-priority="3"] {
+  background: var(--p3-bg);
+  color: var(--p3-ink);
+}
+
+.book.done {
+  background: var(--accent-soft);
+}
+
+.book.done .book-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* 08. SOURCES, LAW AND ORAL EXERCISES -------------------------------- */
+
+.source-entry,
+.controversy-entry {
+  border-bottom: 1px solid var(--line);
+}
+
+.entry-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 54px;
+  padding: 14px 3px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.entry-summary::-webkit-details-marker {
+  display: none;
+}
+
+.entry-summary::after {
+  content: "+";
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  color: var(--accent);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+details[open] > .entry-summary::after {
+  content: "−";
+}
+
+.entry-identity {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.entry-title {
+  font: 500 1.08rem / 1.35 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.entry-meta {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.source-type {
+  grid-column: 1;
+  justify-self: start;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--note);
+  color: var(--mut);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.entry-body {
+  padding: 4px 16px 18px;
+  border-top: 1px solid var(--line);
   background: var(--note);
 }
 
-details a {
-  font-weight: 600;
-}
-
-#cont {
-  counter-reset: controversy;
-}
-
-#cont details {
-  counter-increment: controversy;
-}
-
-#cont summary::before {
-  content: counter(controversy) ". ";
-  color: var(--accent);
-  font-family: var(--serif);
-  font-weight: 700;
-}
-
-.warn {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-inline-start: 3px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--note);
+.entry-body p {
+  margin-top: var(--space-3);
+  color: var(--mut);
   font-size: 0.9375rem;
 }
 
-.warn ul {
-  margin-block: 4px;
-  padding-inline-start: 20px;
+.entry-body b {
+  color: var(--ink);
 }
 
-.warn li + li {
-  margin-top: var(--space-2);
+.entry-body a {
+  font-weight: 650;
 }
 
-/* Works with the original V3 div and V4's collapsible details element. */
+.controversy-entry .entry-summary {
+  grid-template-columns: 33px minmax(0, 1fr) 18px;
+}
+
+.controversy-entry .entry-summary::after {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.exercise-number {
+  color: var(--gold);
+  font: 500 1.14rem / 1.25 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Separate legal cautions into readable, independently ruled entries. */
+.legal-notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-notes li {
+  max-width: 82ch;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--mut);
+}
+
+.legal-notes li b {
+  color: var(--ink);
+}
+
+.legal-notes li:last-child {
+  margin-top: var(--space-4);
+  padding: 15px var(--space-4);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--note);
+  font-size: .875rem;
+}
+
+/* 09. PROGRESSION BACKUP AND GLOBAL WARNINGS ------------------------- */
+
+.warn {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--note);
+  color: var(--ink);
+  font-size: .9375rem;
+}
+
+.storage-status {
+  margin-bottom: var(--space-5);
+}
+
 #sync {
-  margin-bottom: var(--space-4);
-}
-
-#sync .sub {
-  margin: 4px 0 10px;
+  max-width: 760px;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
 }
 
 #sync .chips {
+  display: flex;
   flex-wrap: wrap;
-  overflow: visible;
-  margin-inline: 0;
-  padding-inline: 0;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
 }
 
-#sync summary {
-  display: list-item;
-  min-height: 30px;
+#sync label {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  font-weight: 650;
 }
 
 #tCode {
-  margin-top: 4px;
+  display: block;
+  margin: 5px 0 var(--space-3);
   resize: vertical;
-  font-size: 0.875rem;
 }
 
 #syncMsg {
-  margin-top: 6px;
-  min-height: 1.4em;
   color: var(--mut);
   font-size: 0.875rem;
 }
 
 footer {
-  margin-top: var(--section-gap);
+  margin-top: 40px;
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
   color: var(--mut);
   font-size: 0.8125rem;
 }
 
-/* ==========================================================================
-   08. ADAPTIVE STATES, RESPONSIVE LAYOUT AND PRINT
-   ========================================================================== */
+/* 10. RESPONSIVE, INTERACTION AND PRINT ------------------------------ */
 
 @media (hover: hover) {
-  .chip:not([aria-pressed="true"]):hover {
+  .primary-nav a:hover,
+  .study-nav a:hover {
+    color: var(--ink);
+  }
+
+  .workspace-link:hover,
+  .chip:not(:disabled):hover,
+  .filter-disclosure > summary:hover {
     border-color: var(--accent);
   }
 
-  .book:hover {
+  .book:hover,
+  .entry-summary:hover {
     background: var(--note);
-  }
-
-  .section-nav a:hover {
-    color: var(--accent);
-    text-decoration: underline;
   }
 }
 
-@media (min-width: 640px) {
-  main {
-    margin-block: 28px;
-    min-height: calc(100dvh - 56px);
-    border: 1px solid var(--line);
-    box-shadow: 0 12px 32px var(--shadow);
+@media (min-width: 680px) {
+  .masthead-top {
+    min-height: 64px;
+  }
+
+  .brand-period {
+    display: inline;
+    margin-left: var(--space-2);
+    font-size: 0.75rem;
+  }
+
+  .primary-nav {
+    display: flex;
+    gap: clamp(16px, 3vw, 36px);
+  }
+
+  .primary-nav a {
+    min-height: 45px;
+    justify-content: flex-start;
+    font-size: 0.875rem;
+  }
+
+  .primary-nav .nav-backup {
+    display: flex;
+    margin-left: auto;
+    font-size: 0.8125rem;
+  }
+
+  .label-desktop {
+    display: inline;
+  }
+
+  .label-mobile {
+    display: none;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 230px);
+    gap: 10px var(--space-6);
+  }
+
+  .hero h1 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hero p {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ring {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    padding: 0 0 0 var(--space-5);
+    border-top: 0;
+    border-inline-start: 1px solid var(--hero-track);
   }
 
   .weeks,
   .tips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
   }
 
-  .chips {
-    flex-wrap: wrap;
-    overflow: visible;
+  .entry-summary {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 190px) 18px;
+    gap: var(--space-4);
+  }
+
+  .entry-summary::after {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .source-type {
+    grid-column: 2;
+    justify-self: end;
+    text-align: end;
+  }
+}
+
+@media (min-width: 900px) {
+  .catalog-columns {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1.45fr) minmax(116px, 0.66fr) minmax(0, 1.25fr);
+    gap: 14px;
+    margin-top: 12px;
+    padding: 5px 3px;
+    color: var(--mut);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .catalog-columns + #books .domain-heading:first-child {
+    margin-top: 8px;
+  }
+
+  .book {
+    grid-template-columns: 22px minmax(0, 1.45fr) minmax(116px, 0.66fr) minmax(0, 1.25fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 70px;
+    padding-block: 13px;
+  }
+
+  .book-reading,
+  .priority-tag {
+    grid-column: auto;
+  }
+
+  .book input {
+    margin: 0;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 360px) {
   :root {
-    --gutter: 16px;
+    --gutter: 14px;
   }
 
-  .book {
-    gap: 10px;
-    padding-inline: 8px 4px;
+  .header-tools {
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .theme-select {
+    width: 74px;
+  }
+
+  .dashboard-grid {
+    gap: 8px;
+  }
+
+  .workspace-link {
+    padding-inline: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .book input {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
+
+  .book input::after {
+    display: none;
   }
 }
 
@@ -661,58 +1306,57 @@ footer {
     --card: #fff;
     --note: #fff;
     --ink: #181818;
-    --mut: #444;
-    --line: #bbb;
-    --accent: #333;
-    --hl: transparent;
+    --mut: #333;
+    --line: #aaa;
+    --accent: #222;
+    --gold: #333;
+    --accent-soft: #eee;
   }
 
-  body,
+  .workspace,
   main {
     margin: 0;
     padding: 0;
     min-height: 0;
-    box-shadow: none;
-    border: 0;
+  }
+
+  .masthead,
+  .skip-link,
+  .catalog-toolbar,
+  .active-filters,
+  .pagination,
+  .study-nav,
+  .dashboard-backup,
+  .inline-action,
+  .section-action,
+  #sync,
+  #resumeBook {
+    display: none;
   }
 
   .hero {
-    padding-top: 0;
-  }
-
-  .hero h1 {
-    font-size: 32pt;
-  }
-
-  h2 {
-    margin-top: 24px;
-    break-after: avoid;
-  }
-
-  .ring {
+    color: #181818;
     background: none;
+    border: 1px solid #aaa;
   }
 
-  .chips,
-  .finder,
-  .section-nav,
-  #sync,
-  .result-count {
-    display: none;
+  .hero p,
+  #pcs {
+    color: #333;
   }
 
   .book,
   .wk,
   .tip,
-  details,
-  .warn {
+  .source-entry,
+  .controversy-entry,
+  .legal-notes li {
     break-inside: avoid;
   }
 
-  .priority-tag,
-  .p {
-    background: transparent !important;
-    border: 1px solid var(--line);
-    color: var(--ink);
+  .priority-tag {
+    color: #111 !important;
+    background: none !important;
+    border: 1px solid #aaa;
   }
 }
