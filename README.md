@@ -1,7 +1,7 @@
-# Fiche de lectures — V4.0.0 · Paper & Ink
+# Fiche de lectures — Décembre 2026 · V4.0.0 
 
-Refonte de l'application V3 fournie. Le contenu éditorial (42 ouvrages,
-27 sources, 4 semaines, 8 conseils et 12 controverses), les identifiants
+Refonte design. 
+Le contenu éditorial (42 ouvrages,27 sources, 4 semaines, 8 conseils et 12 controverses), les identifiants
 des ouvrages et le format des sauvegardes sont conservés sans modification.
 
 ## Démarrage
