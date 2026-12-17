@@ -1,8 +1,17 @@
-# Fiche de lectures — V5.1 · Édition
+# Fiche de lectures — V5.2 · Édition — Couverture
 
 Refonte visuelle et ergonomique fondée sur l'identité éditoriale de V4.
 Le contenu, les identifiants, les textes académiques et les sauvegardes sont
 conservés. Ni nouveau framework ni dépendance réseau pour l'interface.
+
+## Couverture photographique
+
+Le seul changement fonctionnel de cette version concerne la présentation de
+l'accueil. Le visuel `assets/hero-paris.webp` est une création photographique
+générée, inspirée d'une atmosphère aérienne parisienne, et non une photographie
+documentaire. Il est compressé en WebP, stocké localement et précaché. La
+couverture garde le titre et la progression en HTML accessible ; le voile
+de contraste est en CSS et un fond uni fonctionne si l'image ne se charge pas.
 
 ## Navigation
 
@@ -60,6 +69,7 @@ HTTPS. Le service worker requiert un contexte sécurisé (localhost est admis).
 | sw.js | Cache applicatif hors ligne, isolé par installation et version |
 | manifest.webmanifest | Installation et identité PWA |
 | icons/ | Icônes d'origine optimisées, inchangées visuellement |
+| assets/ | Image de couverture WebP, locale et hors ligne |
 | tests/ | Tests sans dépendances de la logique et du service worker |
 
 Ni framework, ni npm install, ni compilation, ni police distante. Le système fonctionne avec les polices présentes sur l'appareil.
@@ -70,7 +80,7 @@ Ni framework, ni npm install, ni compilation, ni police distante. Le système fo
 2. Remplacer les fichiers de l'application dans le même dépôt et le même chemin
    (ajouter data.js si vous venez de V3).
 3. Pour GitHub Pages, déployer index.html, styles.css, data.js, app.js, sw.js,
-   manifest.webmanifest et le dossier icons/. README.md et tests/ sont facultatifs.
+   manifest.webmanifest et les dossiers icons/ et assets/. README.md et tests/ sont facultatifs.
 4. Visiter le site en ligne ; laisser le nouveau cache se préparer.
 5. Fermer tous les onglets et fenêtres PWA de l'ancienne version, puis rouvrir
    l'application. Le nouveau service worker ne prend pas brutalement le contrôle

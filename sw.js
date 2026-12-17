@@ -5,7 +5,7 @@
  */
 "use strict";
 
-const RELEASE = "v5.1.0";
+const RELEASE = "v5.2.0";
 const BASE = new URL(self.registration.scope);
 const PREFIX = "lectures-dec26:" + BASE.pathname + ":";
 const CACHE = PREFIX + RELEASE;
@@ -18,7 +18,8 @@ const APP_FILES = [
   "app.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
-  "icons/icon-512.png"
+  "icons/icon-512.png",
+  "assets/hero-paris.webp"
 ].map(file => new URL(file, BASE).href);
 
 const SHELL_URLS = new Set(APP_FILES);

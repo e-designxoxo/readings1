@@ -1,5 +1,5 @@
 /**
- * FICHE DE LECTURES — V5.1 / Édition
+ * FICHE DE LECTURES — V5.2 / Édition · Couverture
  *
  * Original V4 identity, refined for daily academic work.
  * The application owns the content; CSS owns layout, rhythm and visual states.
@@ -384,49 +384,100 @@ textarea {
 
 /* 04. EDITORIAL PAGE HIERARCHY --------------------------------------- */
 
+/**
+ * Cover — atmospheric photograph, live editorial typography.
+ * The dark central veil keeps copy readable independently of the theme;
+ * the forest colour is a fallback if the locally stored image cannot load.
+ */
 .hero {
+  --hero-track: rgba(255, 253, 245, 0.30);
+  --hero-accent: #e9cfa2;
+
   display: grid;
-  gap: var(--space-4);
-  padding: clamp(24px, 4vw, 42px);
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  min-height: clamp(330px, 42vw, 430px);
+  padding: clamp(24px, 5vw, 56px);
   border-radius: var(--radius-md);
-  background: var(--hero-bg);
+  overflow: hidden;
+  text-align: center;
   color: var(--hero-ink);
+  background-color: var(--hero-bg);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(8, 18, 15, 0.22) 0%,
+      rgba(8, 18, 15, 0.63) 34%,
+      rgba(8, 18, 15, 0.65) 68%,
+      rgba(8, 18, 15, 0.32) 100%
+    ),
+    url("assets/hero-paris.webp");
+  background-position: center, center 54%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.hero-copy {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 720px;
+  min-width: 0;
 }
 
 .hero h1 {
-  max-width: 18ch;
-  font-size: clamp(2.2rem, 5vw, 3.65rem);
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  max-width: 19ch;
+  font-size: clamp(2.35rem, 5.2vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
 }
 
 .hero p {
-  max-width: 50ch;
-  color: var(--hero-mut);
+  max-width: 54ch;
+  color: var(--hero-ink);
   font-size: 0.9375rem;
+  line-height: 1.55;
+  text-shadow: 0 1px 9px rgba(0, 0, 0, 0.55);
 }
 
+/* A small frosted progress capsule replaces the old separate card. */
 .ring {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 15px;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--hero-track);
+  gap: 10px;
+  padding: 8px 17px 8px 10px;
+  border: 1px solid rgba(255, 253, 245, 0.32);
+  border-radius: 999px;
+  background: rgba(13, 28, 21, 0.70);
+  text-align: start;
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .ring {
+    background: rgba(13, 28, 21, 0.54);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
 }
 
 .ring svg {
   flex: none;
-  max-width: 28%;
 }
 
 .ring b {
-  font: 500 1.8rem / 1.15 var(--serif);
+  display: block;
+  font: 500 1.22rem / 1.12 var(--serif);
   font-variant-numeric: tabular-nums;
 }
 
 #pcs {
-  color: var(--hero-mut);
-  font-size: 0.8125rem;
+  margin-top: 2px;
+  color: var(--hero-ink);
+  font-size: 0.75rem;
+  line-height: 1.25;
 }
 
 .view-title {
@@ -1169,30 +1220,6 @@ footer {
     display: none;
   }
 
-  .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(160px, 230px);
-    gap: 10px var(--space-6);
-  }
-
-  .hero h1 {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .hero p {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .ring {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: stretch;
-    padding: 0 0 0 var(--space-5);
-    border-top: 0;
-    border-inline-start: 1px solid var(--hero-track);
-  }
-
   .weeks,
   .tips {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1335,14 +1362,30 @@ footer {
   }
 
   .hero {
+    --hero-track: #bbb;
+    --hero-accent: #333;
+    min-height: 0;
+    padding: 16px;
     color: #181818;
     background: none;
     border: 1px solid #aaa;
   }
 
+  .hero h1,
+  .hero p {
+    text-shadow: none;
+  }
+
   .hero p,
   #pcs {
     color: #333;
+  }
+
+  .ring {
+    border-color: #aaa;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .book,

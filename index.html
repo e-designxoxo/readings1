@@ -52,14 +52,17 @@
 
       <!-- Routes use fragments, so static hosting and offline access need no server routing. -->
       <section data-view="accueil" aria-labelledby="accueil">
+        <!-- The atmospheric image is decorative; title and progress stay live. -->
         <header class="hero">
-          <h1 id="accueil" tabindex="-1">Lectures de décembre</h1>
-          <p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
+          <div class="hero-copy">
+            <h1 id="accueil" tabindex="-1">Lectures de décembre</h1>
+            <p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
+          </div>
           <div class="ring">
-            <svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true">
-              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--hero-track)" stroke-width="3"/>
+            <svg width="40" height="40" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--hero-track)" stroke-width="2.5"/>
               <circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="var(--hero-accent)"
-                      stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2478"
+                      stroke-width="2.5" stroke-linecap="round" stroke-dasharray="94.2478"
                       stroke-dashoffset="94.2478" transform="rotate(-90 18 18)"/>
             </svg>
             <div role="status" aria-live="polite">
