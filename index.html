@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Fiche de lectures — décembre 2026</title>
-<meta name="claude:search" content="Fiche d’étude mobile et colorée pour un étudiant en droit, géopolitique et finance (Assas, Harvard 2027). Elle regroupe 42 ouvrages, 27 sources d’analyse et de presse d’économie, droit et finance à suivre avec case à cocher, un plan en quatre semaines, des conseils de méthode, 12 controverses et des rappels de droit positif. Palette mauve et violet, lisible sur téléphone.">
+<meta name="claude:search" content="Fiche d’étude mobile et colorée pour un étudiant en droit, géopolitique et finance (Assas, Harvard 2027). Elle regroupe 42 ouvrages, 27 sources d’analyse et de presse d’économie, droit et finance à suivre avec case à cocher, un plan en quatre semaines, des conseils de méthode, 12 controverses et des rappels de droit positif. Style cahier seyès, encre bleue et rouge bordeaux, lisible sur téléphone.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="styles.css">
+<meta name="theme-color" content="#e6d9cb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0f24" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#5b21b6">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
@@ -26,6 +27,12 @@
 
 <h2>Bibliothèque</h2>
 <p class="sub">Cochez un ouvrage lu ; la progression est mémorisée sur cet appareil.</p>
+<div class="warn" id="sync"><b>Sauvegarde de la progression</b>
+<p class="sub">Chaque appareil garde sa propre progression. Exportez ici, importez là : les cases cochées sur l’un ou l’autre sont fusionnées.</p>
+<div class="chips"><button class="chip" id="bCopy">Copier mon code</button><button class="chip" id="bDl">Télécharger (.json)</button><label class="chip" for="fImp">Importer un fichier</label><input type="file" id="fImp" accept=".json,application/json" hidden></div>
+<textarea id="tCode" rows="2" placeholder="Collez ici un code, puis « Importer le code »"></textarea>
+<div class="chips"><button class="chip" id="bImp">Importer le code</button></div>
+<div id="syncMsg" role="status" aria-live="polite"></div></div>
 <div class="chips" id="fp" aria-label="Priorité"></div>
 <div class="chips" id="fd" aria-label="Domaine"></div>
 <div id="books"></div>
@@ -39,7 +46,7 @@
 <div class="tips" id="tips"></div>
 
 <h2>Droit positif : à vérifier avant toute conclusion</h2>
-<div class="warn"><ul style="margin:0;padding-left:18px">
+<div class="warn"><ul>
 <li><b>CVIM (1980)</b> : contrôler les États parties, les réserves, les art. 1 et 6, puis les questions exclues.</li>
 <li><b>Rome I (593/2008)</b> et <b>Bruxelles I bis (1215/2012)</b> : loi applicable et compétence sont deux questions distinctes ; consulter la version consolidée sur EUR-Lex, l’arbitrage étant hors champ de Bruxelles I bis.</li>
 <li><b>Principes UNIDROIT (2016)</b> : droit souple, sans force obligatoire automatique ; tout dépend de l’incorporation et du forum.</li>
