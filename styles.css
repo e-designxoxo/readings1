@@ -1,88 +1,718 @@
-/* V3 — Cahier de droit : papier seyès, encre bleue, rouge Dalloz, onglets surligneurs */
-:root,:root[data-theme="light"]{color-scheme:light;--desk:#e6d9cb;--sheet:#fbf3ec;--card:#fffaf6;--note:#fdeceb;--ink:#1f2a52;--mut:#5a6080;--line:#e2cfd0;--rule:rgba(70,110,200,.17);--margin:rgba(214,92,92,.55);--accent:#a3202c;--hl:#ffe27a;--p1:#b3262f;--p2:#3556b8;--p3:#2c7a5a;--shadow:rgba(60,35,25,.18);--d-F:#f4a6c8;--d-G:#c9b6f2;--d-C:#ff9c8a;--d-M:#ffd36b;--d-I:#9db8ff;--d-X:#7fd6e6;--d-K:#9fe0b0;--d-T:#f2c48d;--serif:"Fraunces",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--hand:"Caveat","Segoe Print",cursive;--gutter:clamp(22px,5vw,52px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--desk:#0a0f24;--sheet:#121a3a;--card:#1a2450;--note:#2a2147;--ink:#f4ead9;--mut:#aab1d8;--line:#34417e;--rule:rgba(255,255,255,.06);--margin:rgba(224,100,110,.55);--accent:#ff7b86;--hl:rgba(217,166,44,.45);--p1:#d2454f;--p2:#5f7fe0;--p3:#2f9a74;--shadow:rgba(0,0,0,.5);}}
-:root[data-theme="dark"]{color-scheme:dark;--desk:#0a0f24;--sheet:#121a3a;--card:#1a2450;--note:#2a2147;--ink:#f4ead9;--mut:#aab1d8;--line:#34417e;--rule:rgba(255,255,255,.06);--margin:rgba(224,100,110,.55);--accent:#ff7b86;--hl:rgba(217,166,44,.45);--p1:#d2454f;--p2:#5f7fe0;--p3:#2f9a74;--shadow:rgba(0,0,0,.5);}
-html{box-sizing:border-box;min-height:100%;scroll-padding-top:calc(12px + env(safe-area-inset-top,0px))}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--desk);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-main{counter-reset:sec;max-width:860px;min-height:100dvh;margin-inline:auto;padding:0 var(--gutter) calc(56px + env(safe-area-inset-bottom,0px));background-color:var(--sheet);
-background-image:linear-gradient(90deg,transparent calc(var(--gutter) - 12px),var(--margin) calc(var(--gutter) - 12px),var(--margin) calc(var(--gutter) - 11px),transparent calc(var(--gutter) - 11px)),repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px)}
-h1,h2,h3{margin:0;line-height:1.15}
-h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.03em}
-h3{font-family:var(--sans);font-weight:650}
-:where(button,input,textarea,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-::selection{background:var(--hl);color:var(--ink)}
+/**
+ * FICHE DE LECTURES — V4 / Paper & Ink
+ * Architecture: tokens → base → layout → components → states → media.
+ * No runtime CSS dependency. The V3 selector and domain-colour contracts
+ * are retained so the stylesheet can also be used with the previous app.
+ * --p* = reading priority (white text); --d-* = domain (dark text).
+ */
 
-/* Hero */
-.hero{padding:clamp(34px,8vw,72px) 0 22px}
-.hero h1{display:inline;font-size:clamp(2.4rem,9vw,4.5rem);line-height:1.18;background:linear-gradient(transparent 62%,var(--hl) 62% 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.hero p{margin:16px 0 0;max-width:34ch;font:500 1.5rem/1.2 var(--hand);color:var(--mut)}
-.ring{display:flex;align-items:center;gap:16px;margin-top:24px;max-width:420px;padding:14px 18px;background:var(--note);border:1.5px dashed var(--accent);border-radius:16px;color:var(--ink)}
-.ring svg{flex:none}
-.ring svg circle:first-child{stroke:var(--line)}
-.ring #arc{stroke:var(--accent)}
-.ring b{font:600 1.7rem var(--serif);font-variant-numeric:tabular-nums}
+/* ==========================================================================
+   01. DESIGN TOKENS
+   ========================================================================== */
 
-/* Sections, numbered like a notebook */
-h2{counter-increment:sec;margin:46px 0 14px;font-size:clamp(1.5rem,4vw,2.1rem);width:fit-content;max-width:100%;padding-inline-end:6px;background:linear-gradient(transparent 66%,var(--hl) 66% 92%,transparent 92%)}
-h2::before{content:"0" counter(sec) " —";display:block;margin-bottom:4px;font:700 .7rem var(--sans);letter-spacing:.16em;color:var(--accent)}
-.sub{margin:-4px 0 16px;font:500 1.2rem/1.25 var(--hand);color:var(--mut)}
+:root {
+  color-scheme: light;
 
-/* Plan : numbered boxes */
-.weeks,.tips{display:grid;gap:12px;counter-reset:w}
-.wk{counter-increment:w;padding:14px 16px;background:var(--card);border:1.5px dashed var(--line);border-left:6px solid var(--c);border-radius:12px}
-.wk h3{display:flex;align-items:center;gap:10px;font-size:1.05rem}
-.wk h3::before{content:counter(w);display:grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--accent);border-radius:7px;color:var(--accent);font:700 .95rem var(--serif);background:var(--note)}
-.wk p,.tip p,details p{margin:7px 0 0;font-size:.94rem;color:var(--mut)}
+  /* Paper and text */
+  --desk: #eeeae2;
+  --sheet: #fdfbf6;
+  --card: #fffdf9;
+  --note: #f3efe6;
+  --ink: #292723;
+  --mut: #625e56;
+  --line: #ded8cd;
+  --rule: rgba(136, 121, 97, 0.12);
+  --margin: #e3c8b9;
+  --accent: #86513d;
+  --hl: #ead9b9;
+  --shadow: rgba(48, 37, 26, 0.07);
+  --focus: #8c4e35;
+  --active: #39342d;
+  --active-ink: #fffdf9;
+  --domain-ink: #292723;
+  --priority-ink: #ffffff;
 
-/* Filtres */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
-.chip{flex:none;min-height:40px;padding:7px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 .88rem var(--sans);cursor:pointer}
-.chip[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
-#fp .chip[aria-pressed="true"]{background:var(--c,#1f2a52);color:#fff}
-#fd .chip[aria-pressed="true"],#fs .chip[aria-pressed="true"]{background:var(--c,var(--hl));color:#1f2a52}
-@media (hover:hover){.chip:hover{border-color:var(--ink)}}
+  /* Priority: darker inks keep the badge labels legible on both themes. */
+  --p1: #963e3c;
+  --p2: #465e82;
+  --p3: #38664f;
 
-/* Ouvrages : fiche avec onglet de domaine */
-.book{display:flex;gap:12px;margin-bottom:9px;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--c);border-radius:12px;box-shadow:0 2px 0 var(--shadow)}
-.book input{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:24px;height:24px;margin:2px 0 0;border:2px solid var(--ink);border-radius:7px;background:var(--sheet);cursor:pointer}
-.book input::after{content:"";width:12px;height:6px;margin-top:-3px;border-left:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(-45deg) scale(0);transition:transform .12s}
-.book input:checked::after{transform:rotate(-45deg) scale(1)}
-.t{font:550 1.15rem/1.3 var(--serif)}
-.a{margin-top:3px;font-size:.88rem;color:var(--mut)}
-.r{margin-top:7px;font-size:.88rem;line-height:1.7}
-.p{display:inline-block;margin-right:6px;padding:1px 9px;border-radius:999px;color:#fff;font-size:.74rem;font-weight:650}
-.book.done{background:var(--sheet)}
-.book.done .t{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+  /* Domain: independent, consistently muted highlighter colours. */
+  --d-F: #e9c5cc; /* Fondements */
+  --d-G: #d7cce5; /* Guides Smith */
+  --d-C: #e9bfb1; /* Commerce international */
+  --d-M: #ebd8a8; /* Macro et action publique */
+  --d-I: #cbd9ed; /* Institutions et développement */
+  --d-X: #c1dfe0; /* Finance et crises */
+  --d-K: #c9ddc9; /* Capital et fiscalité */
+  --d-T: #e7cfb4; /* Manuels et méthodes */
 
-/* Notes de méthode */
-.tip{padding:14px 16px;background:var(--card);border:1.5px dashed var(--line);border-top:7px solid var(--c);border-radius:12px}
-.tip h3{font-size:1.05rem}
-.warn{padding:15px 18px;background:var(--note);border:1.5px dashed var(--accent);border-radius:14px;font-size:.94rem}
-.warn ul{margin:8px 0;padding-left:20px}.warn li{margin:6px 0}
-
-/* Sources et controverses */
-details{margin-bottom:8px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--accent));border-radius:12px}
-summary{cursor:pointer;font-weight:600}
-summary::marker{color:var(--accent)}
-details a{color:var(--accent);font-weight:650;overflow-wrap:anywhere}
-#cont{counter-reset:k}
-#cont details{counter-increment:k}
-#cont summary::before{content:counter(k) ".";margin-right:8px;color:var(--accent);font-family:var(--serif);font-weight:700}
-
-/* Sauvegarde */
-#sync{margin-bottom:14px}
-#sync .sub{margin:4px 0 10px}
-#sync .chips{flex-wrap:wrap;overflow:visible}
-#sync .chip{display:inline-flex;align-items:center}
-#tCode{width:100%;margin-top:4px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;resize:vertical}
-#syncMsg{margin-top:6px;font-size:.9rem}
-
-footer{margin-top:40px;padding-top:14px;border-top:1.5px dashed var(--line);font:500 1.05rem var(--hand);color:var(--mut)}
-
-@media (min-width:640px){
- body{padding-block:28px}
- main{min-height:calc(100dvh - 56px);border-radius:6px;box-shadow:0 18px 50px var(--shadow)}
- .weeks,.tips{grid-template-columns:1fr 1fr}
+  /* Type and layout — system fallbacks work without connection. */
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --hand: var(--sans); /* Legacy hook; body copy is no longer handwritten. */
+  --page-width: 900px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --radius: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --section-gap: clamp(34px, 5vw, 52px);
 }
-@media print{body{background:#fff;padding:0}main{box-shadow:none;background-image:none;background:#fff}.chips,#sync{display:none}.book,.wk,.tip,details{break-inside:avoid}}
+
+/* Respect device preference unless an explicit light theme is chosen.
+   Static colour declarations intentionally avoid requiring light-dark(). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --desk: #191816;
+    --sheet: #25231f;
+    --card: #2b2924;
+    --note: #312e28;
+    --ink: #f1ece2;
+    --mut: #bfb7aa;
+    --line: #4b463d;
+    --rule: rgba(220, 205, 176, 0.07);
+    --margin: #785648;
+    --accent: #e4ad90;
+    --hl: #635336;
+    --shadow: rgba(0, 0, 0, 0.15);
+    --focus: #efb99a;
+    --active: #e4d8c6;
+    --active-ink: #25231f;
+  }
+}
+
+/* Retain manual-theme compatibility for integrations setting data-theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #191816;
+  --sheet: #25231f;
+  --card: #2b2924;
+  --note: #312e28;
+  --ink: #f1ece2;
+  --mut: #bfb7aa;
+  --line: #4b463d;
+  --rule: rgba(220, 205, 176, 0.07);
+  --margin: #785648;
+  --accent: #e4ad90;
+  --hl: #635336;
+  --shadow: rgba(0, 0, 0, 0.15);
+  --focus: #efb99a;
+  --active: #e4d8c6;
+  --active-ink: #25231f;
+}
+
+/* ==========================================================================
+   02. DOCUMENT FOUNDATIONS
+   ========================================================================== */
+
+html {
+  box-sizing: border-box;
+  min-height: 100%;
+  scroll-padding-top: calc(16px + env(safe-area-inset-top, 0px));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 16px / 1.65 var(--sans);
+}
+
+main {
+  width: 100%;
+  max-width: var(--page-width);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px))
+    calc(48px + env(safe-area-inset-bottom, 0px))
+    max(var(--gutter), env(safe-area-inset-left, 0px));
+  background: var(--sheet);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.18;
+}
+
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+h3 {
+  font: 650 1rem / 1.35 var(--sans);
+}
+
+h2 {
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--section-gap) 0 var(--space-4);
+  padding-inline-end: 6px;
+  background: linear-gradient(transparent 69%, var(--hl) 69% 92%, transparent 92%);
+  font-size: clamp(1.55rem, 3.5vw, 2.15rem);
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  margin: -4px 0 var(--space-4);
+  color: var(--mut);
+  font-size: 0.9375rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+:where(button, input, textarea, summary, a):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Native controls and the hidden attribute must remain authoritative. */
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--hl);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   03. COVER, PROGRESS AND SECTION NAVIGATION
+   ========================================================================== */
+
+.hero {
+  padding: clamp(38px, 7vw, 72px) 0 var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.hero h1 {
+  max-width: 15ch;
+  font-size: clamp(2.6rem, 7.6vw, 4.65rem);
+  line-height: 1.03;
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+
+.hero p {
+  max-width: 54ch;
+  margin: var(--space-4) 0 0;
+  color: var(--mut);
+  font-size: 0.975rem;
+}
+
+/* A restrained squared-paper motif is confined to the progress panel. */
+.ring {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 420px;
+  margin-top: var(--space-5);
+  padding: 14px 16px;
+  background-color: var(--note);
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.ring svg {
+  flex: none;
+  max-width: 32%;
+}
+
+.ring svg circle:first-child {
+  stroke: var(--line);
+}
+
+#arc {
+  stroke: var(--accent);
+}
+
+.ring b {
+  font: 500 1.85rem / 1.2 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+
+#pcs {
+  color: var(--mut);
+  font-size: 0.875rem;
+}
+
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-block: 12px 0;
+}
+
+.section-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--mut);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   04. STUDY PLAN AND MARGINAL NOTES
+   ========================================================================== */
+
+.weeks,
+.tips {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.wk,
+.tip {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.wk {
+  border-top: 4px solid var(--c, var(--d-T));
+}
+
+.tip {
+  background: var(--note);
+  border-inline-start: 4px solid var(--c, var(--d-K));
+}
+
+.wk h3,
+.tip h3 {
+  font-size: 1.025rem;
+}
+
+.wk p,
+.tip p,
+details p {
+  margin: 6px 0 0;
+  color: var(--mut);
+  font-size: 0.9375rem;
+}
+
+/* ==========================================================================
+   05. FINDER, FILTER TABS AND INTERACTIVE CONTROLS
+   ========================================================================== */
+
+.finder {
+  display: grid;
+  gap: 6px;
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.finder label {
+  color: var(--mut);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.finder input,
+#tCode {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.finder input::placeholder,
+#tCode::placeholder {
+  color: var(--mut);
+  opacity: 1;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 4px 9px;
+  margin-inline: -4px;
+  scrollbar-width: thin;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font: 550 0.875rem / 1.25 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--active);
+  background: var(--active);
+  color: var(--active-ink);
+  font-weight: 700;
+}
+
+/* V3 applies --c inline. Priority uses inks; domain uses pastel paper. */
+#fp .chip[aria-pressed="true"][style*="--c"] {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--priority-ink);
+}
+
+#fd .chip[aria-pressed="true"][style*="--c"] {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--domain-ink);
+}
+
+.result-count {
+  min-height: 1.4em;
+  margin: 0 0 var(--space-2);
+  color: var(--mut);
+  font-size: 0.8125rem;
+}
+
+.empty-state {
+  padding-block: var(--space-4);
+  color: var(--mut);
+}
+
+/* ==========================================================================
+   06. BOOK INDEX
+   ========================================================================== */
+
+/* Keep the legacy abbreviated selectors (.t/.a/.r/.p) as aliases.
+   New markup uses explicit, searchable, component-scoped names. */
+.book {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 16px 8px 16px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 3px solid var(--c, var(--d-T));
+  background: transparent;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.book input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.book > div {
+  min-width: 0;
+}
+
+.book-title,
+.t {
+  color: var(--ink);
+  font: 500 1.18rem / 1.32 var(--serif);
+}
+
+.book-author,
+.a {
+  margin-top: var(--space-1);
+  color: var(--mut);
+  font-size: 0.875rem;
+}
+
+.book-reading,
+.r {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.priority-tag,
+.p {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-end: 7px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--p2);
+  color: var(--priority-ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+  vertical-align: baseline;
+}
+
+.book.done {
+  background: var(--note);
+}
+
+.book.done :is(.book-title, .t) {
+  color: var(--mut);
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+}
+
+/* ==========================================================================
+   07. DISCLOSURES, SOURCES AND PROGRESSION BACKUP
+   ========================================================================== */
+
+details {
+  margin: 0;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  border-inline-start: 3px solid var(--c, transparent);
+}
+
+summary {
+  padding-block: 3px;
+  min-height: 40px;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+summary::marker {
+  color: var(--accent);
+}
+
+details[open] {
+  background: var(--note);
+}
+
+details a {
+  font-weight: 600;
+}
+
+#cont {
+  counter-reset: controversy;
+}
+
+#cont details {
+  counter-increment: controversy;
+}
+
+#cont summary::before {
+  content: counter(controversy) ". ";
+  color: var(--accent);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.warn {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--note);
+  font-size: 0.9375rem;
+}
+
+.warn ul {
+  margin-block: 4px;
+  padding-inline-start: 20px;
+}
+
+.warn li + li {
+  margin-top: var(--space-2);
+}
+
+/* Works with the original V3 div and V4's collapsible details element. */
+#sync {
+  margin-bottom: var(--space-4);
+}
+
+#sync .sub {
+  margin: 4px 0 10px;
+}
+
+#sync .chips {
+  flex-wrap: wrap;
+  overflow: visible;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+#sync summary {
+  display: list-item;
+  min-height: 30px;
+}
+
+#tCode {
+  margin-top: 4px;
+  resize: vertical;
+  font-size: 0.875rem;
+}
+
+#syncMsg {
+  margin-top: 6px;
+  min-height: 1.4em;
+  color: var(--mut);
+  font-size: 0.875rem;
+}
+
+footer {
+  margin-top: var(--section-gap);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 0.8125rem;
+}
+
+/* ==========================================================================
+   08. ADAPTIVE STATES, RESPONSIVE LAYOUT AND PRINT
+   ========================================================================== */
+
+@media (hover: hover) {
+  .chip:not([aria-pressed="true"]):hover {
+    border-color: var(--accent);
+  }
+
+  .book:hover {
+    background: var(--note);
+  }
+
+  .section-nav a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+@media (min-width: 640px) {
+  main {
+    margin-block: 28px;
+    min-height: calc(100dvh - 56px);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+
+  .weeks,
+  .tips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --gutter: 16px;
+  }
+
+  .book {
+    gap: 10px;
+    padding-inline: 8px 4px;
+  }
+}
+
+@media print {
+  :root,
+  :root:not([data-theme="light"]),
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --desk: #fff;
+    --sheet: #fff;
+    --card: #fff;
+    --note: #fff;
+    --ink: #181818;
+    --mut: #444;
+    --line: #bbb;
+    --accent: #333;
+    --hl: transparent;
+  }
+
+  body,
+  main {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    box-shadow: none;
+    border: 0;
+  }
+
+  .hero {
+    padding-top: 0;
+  }
+
+  .hero h1 {
+    font-size: 32pt;
+  }
+
+  h2 {
+    margin-top: 24px;
+    break-after: avoid;
+  }
+
+  .ring {
+    background: none;
+  }
+
+  .chips,
+  .finder,
+  .section-nav,
+  #sync,
+  .result-count {
+    display: none;
+  }
+
+  .book,
+  .wk,
+  .tip,
+  details,
+  .warn {
+    break-inside: avoid;
+  }
+
+  .priority-tag,
+  .p {
+    background: transparent !important;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+}
