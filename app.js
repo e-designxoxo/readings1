@@ -1,101 +1,437 @@
-const D={F:["Fondements","#c026d3"],G:["Guides Smith","#9333ea"],C:["Commerce international","#e11d74"],M:["Macro et action publique","#f97316"],I:["Institutions et développement","#6366f1"],X:["Finance et crises","#0ea5e9"],K:["Capital et fiscalité","#14b8a6"],T:["Manuels et méthodes","#a855f7"]};
-const PN={1:["Fondamental","var(--p1)"],2:["Approfondissement","var(--p2)"],3:["Référence","var(--p3)"]};
-const B=[
-["E01","F",1,"Quesnay","Tableau économique","Analyse du Tableau (1766)"],
-["E02","F",1,"Hume","Discours politiques","Of Money ; Balance of Trade ; Jealousy of Trade"],
-["E03","F",1,"Smith","Théorie des sentiments moraux","Parties I à III"],
-["E04","F",1,"Smith","Richesse des nations","Livres I, IV, V (vol. 2 : A01)"],
-["E05","F",2,"Say","Traité d’économie politique","Livres I et II"],
-["E07","F",2,"Malthus","Principes d’économie politique","Accumulation et causes de la richesse"],
-["E09","F",2,"Mill","Principes d’économie politique","Livres II, III, IV"],
-["E12","F",2,"Walras","Éléments d’économie politique pure","Échange et production ; texte non vérifié, notice BnF"],
-["E42","G",3,"Joyce","Abrégé de La Richesse des nations","Index de lecture seulement"],
-["E40","G",2,"Berry, Paganelli, Smith","Oxford Handbook of Adam Smith","Chapitres sur philosophie morale, économie politique, jurisprudence"],
-["E41","G",2,"Evensky","Reader’s Guide, Wealth of Nations","Introduction, puis l’ordre des livres"],
-["E06","C",1,"Ricardo","Principes de l’économie politique et de l’impôt","Ch. 1, 2, 7"],
-["E08","C",1,"List","Système national d’économie politique","Livre II, forces productives"],
-["E26","C",2,"Stiglitz","La Grande Désillusion","Ch. 1 à 4 et conclusion"],
-["E29","C",1,"Rodrik","Le paradoxe de la mondialisation","Trilemme et mondialisation maîtrisée"],
-["E13","M",1,"Keynes","Théorie générale","Ch. 2, 3, 10, 12, 13, 24"],
-["E17","M",1,"Musgrave","Théorie des finances publiques","Les trois branches"],
-["E18","M",1,"Friedman","Capitalisme et liberté","Ch. I, II, III, XII"],
-["E19","M",2,"Friedman, Schwartz","Monetary History of the US","Ch. 7, The Great Contraction"],
-["E21","M",3,"Atkinson, Stiglitz","Lectures on Public Economics","Fiscalité directe et indirecte"],
-["E14","I",1,"Schumpeter","Capitalisme, socialisme et démocratie","Partie II, ch. VII–VIII"],
-["E15","I",1,"Hayek","La Route de la servitude","Avec The Use of Knowledge (1945)"],
-["E16","I",1,"Polanyi","La Grande Transformation","Ch. 6 et 11 à 18"],
-["E23","I",1,"North","Institutions et performance économique","Ch. 1, 5, 9 à 12"],
-["E24","I",1,"Ostrom","Gouvernance des biens communs","Ch. 1, 3, 5, principes de conception"],
-["E25","I",1,"Sen","Un nouveau modèle économique","Introduction, ch. 1–3, 6"],
-["E28","I",3,"Acemoglu","Modern Economic Growth","Solow, technologie, institutions"],
-["E11","X",1,"Bagehot","Lombard Street","Ch. II, IV, VII"],
-["E20","X",1,"Kindleberger, Aliber, McCauley","Manias, Panics, and Crashes","Premiers chapitres ; contagion et liquidité"],
-["E22","X",1,"Minsky","Stabiliser une économie instable","Avec le WP 74 (1992)"],
-["E27","X",3,"Tirole","Theory of Corporate Finance","Introduction, financement externe, gouvernance"],
-["E10","K",1,"Marx","Le Capital, livre I","Ch. 1, 4 à 9, accumulation primitive"],
-["E30","K",1,"Piketty","Le Capital au XXIe siècle","Introduction, parties II à IV"],
-["E31","K",1,"Zucman","La Richesse cachée des nations","Ch. 1, méthodologie, propositions"],
-["E32","K",1,"Pistor","Le Code du capital","Ch. 1 à 4, dette et droit global"],
-["E33","K",2,"Saez, Zucman","Le Triomphe de l’injustice","Ch. 6, à confronter aux critiques"],
-["E34","T",1,"Krugman, Obstfeld, Melitz","Économie internationale","Ch. 3 à 10, finance internationale"],
-["E37","T",1,"Cooter, Ulen","Law and Economics","Contrats, propriété, responsabilité"],
-["E35","T",1,"Blanchard","Macroéconomie","Court et moyen terme, politiques"],
-["E38","T",1,"OMC, CNUCED","Guide d’analyse des politiques commerciales","Indicateurs et gravité"],
-["E39","T",1,"CORE Econ","The Economy 2.0","Institutions, marchés, chômage, macro"],
-["E36","T",3,"Varian, Melitz","Intermediate Microeconomics","Choix, firme, monopole, externalités"]];
-const W=[["Semaine 1","#c026d3","Étapes 1 à 3 : Smith, circuit et répartition, commerce et protection. Ricardo, List, Smith en priorité."],
-["Semaine 2","#f97316","Étapes 4 à 6 : diagnostic conjoncturel, État fiscal, marchés et institutions. Keynes, Friedman, Hayek, Coase."],
-["Semaine 3","#0ea5e9","Étapes 7 à 9 : mécanique des crises, capital et fiscalité internationale, développement. Bagehot, Minsky, Zucman, Pistor."],
-["Semaine 4","#14b8a6","Étapes 10 à 12 : contrat, méthodes d’expertise, synthèse. Oral de 10 minutes : défendre puis réfuter sa recommandation."]];
-const T=[["#e11d74","Lire avec une question","Chaque fiche suit sept temps : problème, thèse, mécanisme, hypothèses, données, objection solide, conclusion conditionnelle. Citez passages et pages."],
-["#c026d3","Contre-lectures en duo","Ricardo et List, Keynes et Friedman, Bagehot et Minsky, Marx, Piketty et Pistor. Une thèse se comprend mieux face à sa meilleure objection."],
-["#6366f1","Droit : qualifier avant d’argumenter","Identifiez la source (traité, règlement, droit souple), son champ, sa version consolidée et le forum. Séparez loi applicable et compétence."],
-["#0ea5e9","Finance : redessinez le bilan","Pour une crise ou un LBO, reconstituez un bilan simplifié et testez une hausse de taux. Distinguez liquidité et solvabilité."],
-["#f97316","Géopolitique : datez tout","Une prévision n’est pas un résultat : la prévision de l’OMC pour 2026, publiée en 2025, se compare au bilan d’octobre 2026."],
-["#14b8a6","Rappel actif","Le classeur appelle « maîtrisé » ce que vous restituez sans notes : un mécanisme et la réponse à une objection."],
-["#a855f7","Rythme","Priorité 1 d’abord, passages ciblés. Blocs de 50 minutes, relecture à J+1, J+7, J+21 (suggestion pédagogique courante, à ajuster)."],
-["#d6338a","Lexique bilingue","Tenez un glossaire FR/EN (avantage comparatif, aléa moral, sûreté) ; utile pour passer d’Assas à Harvard sans perdre les nuances."]];
-const C=[["Ricardo contre List","Faut-il protéger une industrie naissante ?","Note de 700 mots avec condition de sortie."],
-["Say, Malthus, Keynes","Un manque de demande peut-il durer ?","Oral : raisonnement causal puis meilleure objection."],
-["Keynes et Friedman","Relancer sans inflation ?","Mémo avec scénario central et alternatif."],
-["Hayek, Polanyi, Ostrom","Marché, État ou gouvernance collective ?","Cartographier information, règles et coûts."],
-["Bagehot et Minsky","Soutenir une banque illiquide : à quel prix ?","Réponse de comité de risques."],
-["Marx, Piketty, Pistor","D’où vient le pouvoir du capital ?","Comparer les mécanismes sur une acquisition d’entreprise."],
-["Zucman, Saez, Musgrave","Taxer le capital mobile ?","Note d’une page à un ministère."],
-["Smith, Schumpeter, Tirole","La concentration nuit-elle toujours à la concurrence ?","Mémo M&A : efficiences et risques."],
-["North, Coase, Pistor","Le droit : correctif ou infrastructure du marché ?","Schéma d’une opération transfrontalière."],
-["Stiglitz et Rodrik","Intégration économique et démocratie nationale ?","Débat : trois minutes par camp."],
-["Sen, Acemoglu, Mill","Le PIB suffit-il à définir le développement ?","Trois indicateurs et leurs limites."],
-["Cooter–Ulen, Tirole, UNIDROIT","Une clause efficace est-elle valable ?","Cas pratique : qualification, règle, application, conclusion."]];
-const $=s=>document.querySelector(s);
-let st={},fp=0,fd="";
-try{st=JSON.parse(localStorage.getItem("lect-dec26")||"{}")}catch(e){}
-function save(){try{localStorage.setItem("lect-dec26",JSON.stringify(st))}catch(e){}}
-function prog(){const n=B.filter(b=>st[b[0]]).length;$("#pct").textContent=n+" / 42";$("#arc").style.strokeDashoffset=94.2*(1-n/42)}
-function chips(id,items,cur,fn){const el=$(id);el.innerHTML="";items.forEach(([k,l,c])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;if(c)b.style.setProperty("--c",c);b.setAttribute("aria-pressed",String(cur===k));b.onclick=()=>{fn(cur===k&&k!==0&&k!==""?(id==="#fp"?0:""):k)};el.appendChild(b)})}
-function render(){
-chips("#fp",[[0,"Toutes"],[1,"Fondamental","#d6338a"],[2,"Approfondissement","#7c3aed"],[3,"Référence","#0f9d8f"]],fp,v=>{fp=v;render()});
-chips("#fd",[["","Tous domaines"],...Object.entries(D).map(([k,[l,c]])=>[k,l,c])],fd,v=>{fd=v;render()});
-$("#books").innerHTML="";
-B.filter(b=>(!fp||b[2]===fp)&&(!fd||b[1]===fd)).forEach(b=>{
-const d=document.createElement("label");d.className="book"+(st[b[0]]?" done":"");d.style.setProperty("--c",D[b[1]][1]);
-d.innerHTML=`<input type="checkbox" ${st[b[0]]?"checked":""}><div><div class="t">${b[4]}</div><div class="a">${b[3]}, ${b[0]}</div><div class="r"><span class="p" style="background:${PN[b[2]][1]}">${PN[b[2]][0]}</span>${b[5]}</div></div>`;
-d.querySelector("input").onchange=e=>{st[b[0]]=e.target.checked;save();d.classList.toggle("done",e.target.checked);prog()};
-$("#books").appendChild(d)});
-if(!$("#books").children.length)$("#books").textContent="Aucun ouvrage pour ce filtre : choisissez « Toutes » ou un autre domaine."}
-$("#weeks").innerHTML=W.map(w=>`<div class="wk" style="--c:${w[1]}"><h3>${w[0]}</h3><p>${w[2]}</p></div>`).join("");
-$("#tips").innerHTML=T.map(t=>`<div class="tip" style="--c:${t[0]}"><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join("");
-$("#cont").innerHTML=C.map(c=>`<details><summary>${c[1]}</summary><p><b>${c[0]}.</b> Exercice : ${c[2]}</p></details>`).join("");
-render();prog();
-const S=[["A01", "Guides Smith", "Texte primaire", "Adam Smith", "Wealth of Nations — Glasgow Edition, vol. 2", "1976", "E04", "PDF universitaire", "Compléter le volume 1 : fin du livre IV et livre V, institutions et finances publiques.", "Le volume contient la suite de l'ouvrage ; vérifier pagination de l'édition.", "https://competitionandappropriation.econ.ucla.edu/wp-content/uploads/sites/95/1970/01/WN4-5.pdf"], ["A02", "Guides Smith", "Article scientifique", "Jonathan Hearn", "How to Read The Wealth of Nations (or Why the Division of Labor Is More Important Than Competition in Adam Smith)", "2018", "E03, E04, E40", "PDF de dépôt universitaire", "Discuter la priorité de la division du travail sur la concurrence dans la lecture de Hearn.", "DOI 10.1177/0735275118777010", "https://www.pure.ed.ac.uk/ws/portalfiles/portal/45682102/Hearn_ST_2017_HowReadWealthOfNations.pdf"], ["A03", "Guides Smith", "Encyclopédie universitaire", "Stanford Encyclopedia of Philosophy", "Adam Smith's Moral and Political Philosophy", "Évolutif", "E03, E04", "Libre en ligne", "Situer débats moraux, politiques et légitimité de l'interprétation de Smith.", "Référence secondaire révisable, vérifier date de dernière révision.", "https://plato.stanford.edu/entries/smith-moral-political/"], ["A04", "Guides Smith", "Guide pédagogique", "AdamSmithWorks", "The Wealth of Nations Reading Guide", "Évolutif", "E04, E41", "Libre en ligne", "Structurer les séances et questions ; lire les textes en parallèle.", "Projet éditorial : ne pas confondre orientation pédagogique et consensus scientifique.", "https://www.adamsmithworks.org/documents/the-wealth-of-nations-reading-guide"], ["A10", "Commerce international", "Article scientifique", "Marc J. Melitz", "The Impact of Trade on Intra-Industry Reallocations and Aggregate Industry Productivity", "2003", "E06, E08, E34", "Working paper disponible", "Les firmes ne réagissent pas toutes de même manière à l'ouverture.", "Econometrica 71(6), 1695–1725 ; DOI 10.1111/1468-0262.00467 ; WP antérieur 2002.", "https://www.nber.org/papers/w8881"], ["A11", "Commerce international", "Article scientifique", "David Autor ; David Dorn ; Gordon Hanson", "The China Shock: Learning from Labor Market Adjustment to Large Changes in Trade", "2016", "E06, E08, E29", "Working paper libre", "Mesurer les coûts locaux et persistants de l'ajustement à la concurrence importée.", "WP 21906, DOI 10.3386/w21906 ; résultat contextuel, pas bilan total du commerce.", "https://www.nber.org/papers/w21906"], ["A16", "Commerce international", "Presse — Reuters", "Reuters", "WTO downgrades global trade growth forecast to 0.5% for next year", "2025-10-07", "E06, E08, E29, E34", "Presse ; accès variable", "Comparer les prévisions datées et les effets anticipés des droits de douane.", "Le 0,5 % du titre correspond à la prévision 2026 faite en 2025, non au résultat réalisé.", "https://www.reuters.com/business/wto-downgrades-global-trade-growth-forecast-05-next-year-2025-10-07/"], ["A21", "Commerce international", "Rapport et données", "OMC", "Global Trade Outlook and Statistics — October 2026 update", "2026-10", "E06, E29, E34, E38", "Rapport officiel libre", "Comparer commerce en volume, valeur, marchandises et services ; tester la prévision de 2025.", "Page évolutive ; identifier le millésime et les hypothèses du rapport téléchargé.", "https://www.wto.org/english/res_e/publications_e/global-trade-outlook-and-statistics_e.htm"], ["A08", "Macro et action publique", "Article scientifique", "Milton Friedman", "The Role of Monetary Policy", "1968", "E13, E18, E19, E35", "PDF AEA libre", "Expliquer limites de l'arbitrage inflation-chômage durable et anticipations.", "AER 58(1), 1–17 ; étudier conditions, ne pas confondre taux naturel et niveau optimal.", "https://www.aeaweb.org/aer/top20/58.1.1-17.pdf"], ["A20", "Macro et action publique", "Rapport et données", "FMI", "World Economic Outlook: Resilience Under Strain, Urgent Choices", "2026-10", "E13, E17, E18, E35", "Rapport officiel libre", "Repérer scénarios de croissance, inflation, risques et recommandations.", "Prévisions d'octobre, données disponibles début octobre ; ne pas les confondre avec observations finales.", "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026"], ["A22", "Macro et action publique", "Base de données", "Eurostat", "Economic and financial indicators", "Évolutif", "E13, E17, E35", "Données officielles libres", "Extraire PIB réel, IPCH, chômage et solde public ; harmoniser fréquences et unités.", "Distinguer taux de croissance, niveau d'indice, variation annuelle, révisions et zone.", "https://ec.europa.eu/eurostat/en/web/main/home"], ["A06", "Institutions et développement", "Article scientifique", "Ronald H. Coase", "The Nature of the Firm", "1937", "E23, E27, E37", "Notice DOI", "Pourquoi internaliser une transaction plutôt que recourir au marché ?", "Economica 4, 386–405 ; comparer coûts de coordination, opportunisme, intégration verticale.", "https://doi.org/10.1111/j.1468-0335.1937.tb00002.x"], ["A05", "Institutions et développement", "Article scientifique", "Friedrich A. Hayek", "The Use of Knowledge in Society", "1945", "E15, E23", "PDF AEA libre", "Pourquoi le prix peut transmettre l'information sans comité central ?", "AER 35(4), 519–530 ; distinguer efficacité informationnelle et optimum social.", "https://www.aeaweb.org/aer/top20/35.4.519-530.pdf"], ["A07", "Institutions et développement", "Article scientifique", "Ronald H. Coase", "The Problem of Social Cost", "1960", "E24, E37", "Notice DOI", "Analyser coûts de transaction et allocation des droits dans un conflit d'externalité.", "Journal of Law and Economics 3 ; ne pas supposer coûts nuls dans les cas réels.", "https://doi.org/10.1086/466560"], ["A09", "Finance et crises", "Working paper", "Hyman P. Minsky", "The Financial Instability Hypothesis", "1992", "E11, E20, E22", "PDF Levy Institute libre", "Identifier trois structures de financement et leur fragilité au refinancement.", "Working Paper 74 ; hypothèse théorique à tester, pas prévision automatique.", "https://www.levyinstitute.org/pubs/wp74.pdf"], ["A14", "Finance et crises", "Rapport officiel", "Federal Reserve", "Review of the Federal Reserve’s Supervision and Regulation of Silicon Valley Bank", "2023-04-28", "E11, E20, E22, E27", "Rapport officiel libre", "Séparer risque de taux, liquidité, gouvernance et supervision.", "Rapport interne ; source primaire à confronter à analyses externes et aux suites.", "https://www.federalreserve.gov/publications/2023-april-svb-executive-summary.htm"], ["A15", "Finance et crises", "Presse — Reuters", "Reuters", "Regional banks face big hurdles a year after SVB collapse", "2024-03-07", "E11, E20, E22", "Presse ; accès variable", "Suivre les coûts de dépôts et les actifs risqués après la crise.", "Dépêche datée ; ne pas présenter comme situation actuelle.", "https://www.reuters.com/markets/us/regional-banks-face-big-hurdles-year-after-svb-collapse-2024-03-07/"], ["A27", "Finance et crises", "Presse — Reuters", "Reuters", "The long road to the US Basel III capital reforms", "2026-12-10", "E11, E22, E27", "Presse ; accès variable", "Relier exigences de fonds propres, liquidité et risque de bilan à la régulation des banques.", "Chronologie de presse ; vérifier règles en vigueur auprès du régulateur concerné.", "https://www.reuters.com/legal/transactional/long-road-us-basel-iii-capital-reforms-2026-12-10/"], ["A12", "Capital et fiscalité", "Article scientifique", "Gabriel Zucman", "Taxing across Borders: Tracking Personal Wealth and Corporate Profits", "2014", "E30, E31, E33", "Article et données AEA", "Distinguer fortune offshore des ménages et transfert des bénéfices des multinationales.", "JEP 28(4), 121–148 ; chiffres historiques, ne pas réutiliser comme données 2026.", "https://www.aeaweb.org/articles?id=10.1257/jep.28.4.121"], ["A13", "Capital et fiscalité", "Exposé auteur", "Emmanuel Saez ; Gabriel Zucman", "The Triumph of Injustice — présentation", "2019", "E33", "Slides libres", "Repérer les choix de mesure et les propositions fiscales des auteurs.", "Présentation d'auteurs ; compléter par données et objections d'autres chercheurs.", "https://gabriel-zucman.eu/files/SZ2019Slides.pdf"], ["A18", "Capital et fiscalité", "Normes-modèles officielles", "OCDE/G20", "Global Anti-Base Erosion Model Rules — Pillar Two ; Side-by-Side package", "2026", "E17, E31, E33", "Documentation officielle libre", "Suivre les règles-modèles de taux minimum, exceptions, coordination et mises à jour.", "Les règles-modèles et guides ne sont pas eux-mêmes un impôt national ; vérifier transposition et champ applicable.", "https://www.oecd.org/en/topics/sub-issues/global-minimum-tax/global-anti-base-erosion-model-rules-pillar-two.html"], ["A19", "Capital et fiscalité", "Rapport et données", "World Inequality Lab", "World Inequality Report 2026", "2026 (millésime)", "E10, E30, E31, E33", "Rapport et méthodologie libres", "Comparer revenu avant impôt, patrimoine net et parts de distribution.", "Vérifier couverture, sources imputées, population et définition avant comparaison.", "https://wir2026.wid.world/insight/executive-summary/"], ["A17", "Capital et fiscalité", "Presse — Reuters", "Reuters", "More than 145 countries agree on update to global minimum tax deal, addressing US concerns", "2026-01-05", "E31, E33", "Presse ; accès variable", "Comprendre tensions entre coordination fiscale internationale et souveraineté.", "Distinguer accord politique, règles OCDE et mise en œuvre de chaque juridiction.", "https://www.reuters.com/business/more-than-145-countries-agree-update-global-minimum-tax-deal-addressing-us-2026-01-05/"], ["A23", "Droit et contrats", "Traité international", "CNUDCI / États parties", "Convention de Vienne sur la vente internationale de marchandises (CVIM/CISG)", "1980", "E37, E38", "Texte officiel libre", "Règles matérielles : formation, obligations et recours ; répondre d'abord sur champ d'application.", "Vérifier États parties, réserves, art. 1 et 6, questions exclues, droit applicable.", "https://uncitral.un.org/en/texts/salegoods/conventions/sale_of_goods/cisg"], ["A25", "Droit et contrats", "Règlement UE", "Union européenne", "Règlement (CE) 593/2008 — Rome I, texte consolidé", "2008", "E32, E37", "EUR-Lex libre", "Distinguer loi applicable au fond du contrat et juridiction compétente ; art. 3, 4, 9.", "Consulter la version consolidée et sa date sur EUR-Lex avant cas pratique ; vérifier exceptions.", "https://eur-lex.europa.eu/eli/reg/2008/593/2008-07-24/eng"], ["A26", "Droit et contrats", "Règlement UE", "Union européenne", "Règlement (UE) 1215/2012 — Bruxelles I bis", "2012", "E32, E37", "EUR-Lex libre", "Compétence judiciaire et circulation des décisions ; clauses attributives et comparution.", "Texte consolidé au 26 février 2015 ; vérifier la version applicable au litige ; arbitrage hors champ.", "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX%3A02012R1215-20150226"], ["A24", "Droit et contrats", "Principes non étatiques", "UNIDROIT", "Principes relatifs aux contrats du commerce international", "2016", "E27, E32, E37", "Texte et commentaires libres", "Étudier bonne foi, hardship et inexécution ; comparer aux droits nationaux.", "Force obligatoire dépend du mode d'incorporation et du forum ; ne pas assimiler à une convention.", "https://www.unidroit.org/fr/instruments/contrats-du-commerce/principes-dunidroit-2016/"]];
-const DK=Object.fromEntries(Object.entries(D).map(([k,v])=>[v[0],v[1]]));
-let sn="";
-function renderS(){const ns=[...new Set(S.map(s=>s[2]))];
-chips("#fs",[["","Toutes natures"],...ns.map(n=>[n,n])],sn,v=>{sn=v;renderS()});
-$("#src").innerHTML=S.filter(s=>!sn||s[2]===sn).map(s=>`<details style="border-left:6px solid ${DK[s[1]]||"#7c3aed"}"><summary>${s[4]}</summary><p><b>${s[3]}, ${s[5]}.</b> ${s[2]}. Liés : ${s[6]}. Accès : ${s[7]}.</p><p><b>Usage :</b> ${s[8]}</p><p><b>Précaution :</b> ${s[9]}</p>${s[10]?`<p><a href="${s[10]}" target="_blank" rel="noopener noreferrer">Ouvrir la source</a></p>`:""}</details>`).join("")}
-renderS();
+/**
+ * Fiche de lectures — V4
+ * Presentation, filters, progress persistence and the existing V1 backup format.
+ * Educational content is maintained separately in data.js.
+ * No framework, external network requests or runtime package dependencies.
+ */
+"use strict";
 
-if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-}
+(() => {
+  const { domains, priorities, books, weeks, tips, controversies, sources } = READING_DATA;
 
+  // Public storage contract: do not rename, or V3 users lose their local history.
+  const STORAGE_KEY = "lect-dec26";
+  const BACKUP_VERSION = 1;
+  const MAX_IMPORT_BYTES = 64 * 1024;
+  const CIRCUMFERENCE = 2 * Math.PI * 15;
+  const bookIds = new Set(books.map(book => book.id));
+  const domainColors = new Map(Object.values(domains).map(({ label, color }) => [label, color]));
+
+  const $ = selector => document.querySelector(selector);
+  const elements = {
+    books: $("#books"),
+    sources: $("#src"),
+    bookCount: $("#bookCount"),
+    sourceCount: $("#sourceCount"),
+    progress: $("#pct"),
+    arc: $("#arc"),
+    storageStatus: $("#storageStatus"),
+    syncMessage: $("#syncMsg"),
+    backupField: $("#tCode"),
+    fileInput: $("#fImp")
+  };
+
+  const filters = {
+    priority: "",
+    domain: "",
+    sourceType: "",
+    bookQuery: "",
+    sourceQuery: ""
+  };
+
+  /* 01. Progress storage and backup validation ------------------------------ */
+
+  function showStorageWarning() {
+    elements.storageStatus.hidden = false;
+    elements.storageStatus.textContent =
+      "La sauvegarde locale est indisponible. Exportez votre progression avant de fermer la page.";
+  }
+
+  function loadProgress() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return new Set();
+      }
+
+      // Version 3 stored a map of stable E-identifiers to boolean values.
+      return new Set(books.filter(book => raw[book.id] === true).map(book => book.id));
+    } catch {
+      showStorageWarning();
+      return new Set();
+    }
+  }
+
+  const completed = loadProgress();
+
+  function saveProgress() {
+    try {
+      const snapshot = Object.fromEntries([...completed].map(id => [id, true]));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      elements.storageStatus.hidden = true;
+      return true;
+    } catch {
+      showStorageWarning();
+      return false;
+    }
+  }
+
+  function updateProgress() {
+    const total = books.length;
+    const count = completed.size;
+    elements.progress.textContent = count + " / " + total;
+    elements.arc.style.strokeDasharray = String(CIRCUMFERENCE);
+    elements.arc.style.strokeDashoffset = String(total ? CIRCUMFERENCE * (1 - count / total) : CIRCUMFERENCE);
+  }
+
+  function createBackup() {
+    return JSON.stringify({
+      v: BACKUP_VERSION,
+      done: books.filter(book => completed.has(book.id)).map(book => book.id)
+    });
+  }
+
+  function importBackup(text) {
+    // Validate the entire input before modifying progress. Import is a union,
+    // not a replacement, preserving the original cross-device merge semantics.
+    if (typeof text !== "string" || text.length > MAX_IMPORT_BYTES) {
+      throw new Error("Fichier trop volumineux.");
+    }
+
+    const backup = JSON.parse(text);
+    if (!backup || (backup.v !== undefined && backup.v !== BACKUP_VERSION) ||
+        !Array.isArray(backup.done) || !backup.done.every(id => typeof id === "string")) {
+      throw new Error("Format de sauvegarde non reconnu.");
+    }
+
+    const before = completed.size;
+    let unknown = 0;
+
+    for (const id of new Set(backup.done)) {
+      if (bookIds.has(id)) completed.add(id);
+      else unknown += 1;
+    }
+
+    const persisted = saveProgress();
+    renderBooks();
+    updateProgress();
+    setMessage(
+      (completed.size - before) + " ouvrage(s) ajouté(s) à la progression." +
+      (unknown ? " " + unknown + " identifiant(s) inconnu(s) ignoré(s)." : "") +
+      (persisted ? "" : " Progression en mémoire uniquement : exportez-la.")
+    );
+  }
+
+  /* 02. Safe, small DOM helpers ---------------------------------------------- */
+
+  function make(tag, options = {}) {
+    const node = document.createElement(tag);
+    if (options.className) node.className = options.className;
+    if (options.text !== undefined) node.textContent = options.text;
+    if (options.color) node.style.setProperty("--c", options.color);
+    return node;
+  }
+
+  function paragraph(label, text) {
+    const node = make("p");
+    node.append(make("b", { text: label }), document.createTextNode(text));
+    return node;
+  }
+
+  function emptyMessage(container, text) {
+    container.replaceChildren(make("p", { className: "empty-state", text }));
+  }
+
+  function normalized(value) {
+    return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function matchesQuery(haystack, query) {
+    const terms = normalized(query).trim().split(/\s+/).filter(Boolean);
+    return terms.every(term => haystack.includes(term));
+  }
+
+  // Precompute searchable strings once; typing never re-normalizes the catalog.
+  const bookIndex = books.map(book => ({
+    book,
+    search: normalized([book.id, book.author, book.title, book.reading,
+      domains[book.domain].label, priorities[book.priority].label].join(" "))
+  }));
+
+  const sourceIndex = sources.map(source => ({
+    source,
+    search: normalized([source.id, source.domain, source.type, source.author,
+      source.title, source.date, source.related, source.usage].join(" "))
+  }));
+
+  /* 03. Filters ---------------------------------------------------------------
+     Buttons are created once. Updating aria-pressed in place preserves keyboard
+     focus, unlike rebuilding both filter groups after each selection. */
+
+  function mountFilters(container, items, stateKey, onChange) {
+    const buttons = new Map();
+
+    function updatePressed() {
+      for (const [value, button] of buttons) {
+        button.setAttribute("aria-pressed", String(filters[stateKey] === value));
+      }
+    }
+
+    for (const { value, label, color } of items) {
+      const button = make("button", { className: "chip", text: label, color });
+      button.type = "button";
+      button.addEventListener("click", () => {
+        filters[stateKey] = filters[stateKey] === value ? "" : value;
+        updatePressed();
+        onChange();
+      });
+      buttons.set(value, button);
+      container.append(button);
+    }
+
+    updatePressed();
+  }
+
+  function mountFilterControls() {
+    mountFilters($("#fp"), [
+      { value: "", label: "Toutes" },
+      ...Object.entries(priorities).map(([id, entry]) => ({
+        value: id, label: entry.label, color: entry.color
+      }))
+    ], "priority", renderBooks);
+
+    mountFilters($("#fd"), [
+      { value: "", label: "Tous domaines" },
+      ...Object.entries(domains).map(([id, entry]) => ({
+        value: id, label: entry.label, color: entry.color
+      }))
+    ], "domain", renderBooks);
+
+    const sourceTypes = [...new Set(sources.map(source => source.type))];
+    mountFilters($("#fs"), [
+      { value: "", label: "Toutes natures" },
+      ...sourceTypes.map(type => ({ value: type, label: type }))
+    ], "sourceType", renderSources);
+
+    $("#bookSearch").addEventListener("input", event => {
+      filters.bookQuery = event.target.value;
+      renderBooks();
+    });
+
+    $("#sourceSearch").addEventListener("input", event => {
+      filters.sourceQuery = event.target.value;
+      renderSources();
+    });
+  }
+
+  /* 04. Book rendering ------------------------------------------------------ */
+
+  function createBookRow(book) {
+    const row = make("label", {
+      className: completed.has(book.id) ? "book done" : "book",
+      color: domains[book.domain].color
+    });
+
+    const checkbox = make("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = completed.has(book.id);
+    checkbox.setAttribute("aria-label", "Ouvrage lu : " + book.title + " — " + book.author);
+
+    const body = make("div");
+    const reading = make("div", { className: "r book-reading" });
+    const priority = make("span", { className: "p priority-tag", text: priorities[book.priority].label });
+    priority.style.backgroundColor = priorities[book.priority].color;
+
+    reading.append(priority, document.createTextNode(book.reading));
+    body.append(
+      make("div", { className: "t book-title", text: book.title }),
+      make("div", { className: "a book-author", text: book.author + ", " + book.id }),
+      reading
+    );
+    row.append(checkbox, body);
+
+    // Updating one row does not destroy filters, scroll position or other rows.
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) completed.add(book.id);
+      else completed.delete(book.id);
+      saveProgress();
+      row.classList.toggle("done", checkbox.checked);
+      updateProgress();
+    });
+
+    return row;
+  }
+
+  function renderBooks() {
+    const visible = bookIndex.filter(({ book, search }) =>
+      (!filters.priority || String(book.priority) === filters.priority) &&
+      (!filters.domain || book.domain === filters.domain) &&
+      matchesQuery(search, filters.bookQuery)
+    );
+
+    elements.bookCount.textContent = visible.length + " / " + books.length + " ouvrages";
+
+    if (!visible.length) {
+      emptyMessage(elements.books, "Aucun ouvrage correspondant. Modifiez la recherche ou les filtres.");
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const { book } of visible) fragment.append(createBookRow(book));
+    elements.books.replaceChildren(fragment);
+  }
+
+  /* 05. Sources, study plan and exercises ----------------------------------- */
+
+  function createNote(entry, className) {
+    const note = make("article", { className, color: entry.color });
+    note.append(make("h3", { text: entry.title }), make("p", { text: entry.text }));
+    return note;
+  }
+
+  function safeLink(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+    } catch {
+      // Invalid source URLs are not rendered as actionable links.
+    }
+    return null;
+  }
+
+  function createSource(source) {
+    const details = make("details", { color: domainColors.get(source.domain) || "var(--d-T)" });
+    const metadata = paragraph(
+      source.author + ", " + source.date + ". ",
+      source.type + ". Liés : " + source.related + ". Accès : " + source.access + "."
+    );
+
+    details.append(
+      make("summary", { text: source.title }),
+      metadata,
+      paragraph("Usage : ", source.usage),
+      paragraph("Précaution : ", source.caution)
+    );
+
+    const href = safeLink(source.url);
+    if (href) {
+      const link = make("a", { text: "Ouvrir la source" });
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const line = make("p");
+      line.append(link);
+      details.append(line);
+    }
+
+    return details;
+  }
+
+  function renderSources() {
+    const visible = sourceIndex.filter(({ source, search }) =>
+      (!filters.sourceType || filters.sourceType === source.type) &&
+      matchesQuery(search, filters.sourceQuery)
+    );
+
+    elements.sourceCount.textContent = visible.length + " / " + sources.length + " sources";
+
+    if (!visible.length) {
+      emptyMessage(elements.sources, "Aucune source correspondante. Modifiez la recherche ou le filtre.");
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const { source } of visible) fragment.append(createSource(source));
+    elements.sources.replaceChildren(fragment);
+  }
+
+  function renderStudyNotes() {
+    $("#weeks").replaceChildren(...weeks.map(entry => createNote(entry, "wk")));
+    $("#tips").replaceChildren(...tips.map(entry => createNote(entry, "tip")));
+
+    $("#cont").replaceChildren(...controversies.map(entry => {
+      const details = make("details");
+      details.append(
+        make("summary", { text: entry.title }),
+        paragraph(entry.authors + ". ", "Exercice : " + entry.exercise)
+      );
+      return details;
+    }));
+  }
+
+  /* 06. Backup controls ----------------------------------------------------- */
+
+  function setMessage(text) {
+    elements.syncMessage.textContent = text;
+  }
+
+  function tryImport(text) {
+    try {
+      importBackup(text);
+    } catch {
+      setMessage("Code ou fichier non reconnu, ou trop volumineux : rien n’a été modifié.");
+    }
+  }
+
+  function mountBackupControls() {
+    $("#bCopy").addEventListener("click", async () => {
+      const backup = createBackup();
+      try {
+        await navigator.clipboard.writeText(backup);
+        setMessage("Code copié.");
+      } catch {
+        elements.backupField.value = backup;
+        elements.backupField.focus();
+        elements.backupField.select();
+        setMessage("Copie automatique impossible : copiez le code sélectionné.");
+      }
+    });
+
+    $("#bDl").addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([createBackup()], { type: "application/json" }));
+      const link = make("a");
+      link.href = url;
+      link.download = "progression-lectures.json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage("Fichier de progression préparé.");
+    });
+
+    $("#bFile").addEventListener("click", () => elements.fileInput.click());
+
+    elements.fileInput.addEventListener("change", async () => {
+      const file = elements.fileInput.files[0];
+      if (!file) return;
+      try {
+        if (file.size > MAX_IMPORT_BYTES) throw new Error("Fichier trop volumineux.");
+        tryImport(await file.text());
+      } catch {
+        setMessage("Impossible de lire ce fichier, ou fichier trop volumineux.");
+      } finally {
+        elements.fileInput.value = "";
+      }
+    });
+
+    $("#bImp").addEventListener("click", () => tryImport(elements.backupField.value.trim()));
+  }
+
+  /* 07. Startup and PWA registration ---------------------------------------- */
+
+  renderStudyNotes();
+  mountFilterControls();
+  mountBackupControls();
+  renderBooks();
+  renderSources();
+  updateProgress();
+
+  // Keep the app usable from file://. Service workers require a secure context
+  // (HTTPS, or localhost for development). Register without blocking the UI.
+  if ("serviceWorker" in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(error => {
+      console.warn("Mode hors ligne indisponible :", error);
+    });
+  }
+})();

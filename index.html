@@ -1,64 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<title>Fiche de lectures — décembre 2026</title>
-<meta name="claude:search" content="Fiche d’étude mobile et colorée pour un étudiant en droit, géopolitique et finance (Assas, Harvard 2027). Elle regroupe 42 ouvrages, 27 sources d’analyse et de presse d’économie, droit et finance à suivre avec case à cocher, un plan en quatre semaines, des conseils de méthode, 12 controverses et des rappels de droit positif. Style cahier seyès, encre bleue et rouge bordeaux, lisible sur téléphone.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="styles.css">
-<meta name="theme-color" content="#e6d9cb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0f24" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Bibliothèque de travail, plan de lecture et progression personnelle en droit, géopolitique et finance.">
+  <title>Fiche de lectures — décembre 2026</title>
+  <meta name="theme-color" content="#fdfbf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#25231f" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-<main>
-<header class="hero">
-<h1>Lectures de décembre</h1>
-<p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
-<div class="ring"><svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/><circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2" transform="rotate(-90 18 18)"/></svg><div><b id="pct">0 / 42</b><div id="pcs">ouvrages lus</div></div></div>
-</header>
+  <main>
+    <!-- En-tête : progression calculée à partir des ouvrages réellement présents. -->
+    <header class="hero">
+      <h1>Lectures de décembre</h1>
+      <p>Droit, géopolitique, commerce et finance. Assas Panthéon et Harvard, promotion 2027.</p>
+      <div class="ring">
+        <svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/>
+          <circle id="arc" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)"
+                  stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2478"
+                  stroke-dashoffset="94.2478" transform="rotate(-90 18 18)"/>
+        </svg>
+        <div role="status" aria-live="polite">
+          <b id="pct">— / —</b>
+          <div id="pcs">ouvrages lus</div>
+        </div>
+      </div>
+      <p id="storageStatus" class="sub" role="status" hidden></p>
+    </header>
 
-<h2>Plan en quatre semaines</h2>
-<p class="sub">Calqué sur les douze étapes du classeur. Ambitieux : lisez les passages ciblés, pas les livres entiers.</p>
-<div class="weeks" id="weeks"></div>
+    <nav class="section-nav" aria-label="Sections de la fiche">
+      <a href="#plan">Plan</a>
+      <a href="#bibliotheque">Bibliothèque</a>
+      <a href="#analyses">Sources</a>
+      <a href="#methode">Méthode</a>
+      <a href="#droit">Droit positif</a>
+      <a href="#controverses">Controverses</a>
+    </nav>
 
-<h2>Bibliothèque</h2>
-<p class="sub">Cochez un ouvrage lu ; la progression est mémorisée sur cet appareil.</p>
-<div class="warn" id="sync"><b>Sauvegarde de la progression</b>
-<p class="sub">Chaque appareil garde sa propre progression. Exportez ici, importez là : les cases cochées sur l’un ou l’autre sont fusionnées.</p>
-<div class="chips"><button class="chip" id="bCopy">Copier mon code</button><button class="chip" id="bDl">Télécharger (.json)</button><label class="chip" for="fImp">Importer un fichier</label><input type="file" id="fImp" accept=".json,application/json" hidden></div>
-<textarea id="tCode" rows="2" placeholder="Collez ici un code, puis « Importer le code »"></textarea>
-<div class="chips"><button class="chip" id="bImp">Importer le code</button></div>
-<div id="syncMsg" role="status" aria-live="polite"></div></div>
-<div class="chips" id="fp" aria-label="Priorité"></div>
-<div class="chips" id="fd" aria-label="Domaine"></div>
-<div id="books"></div>
+    <noscript>
+      <p class="warn">Activez JavaScript pour afficher les lectures et enregistrer votre progression.</p>
+    </noscript>
 
-<h2>Analyses, presse et droit positif</h2>
-<p class="sub">27 sources : articles, données, rapports, presse et textes juridiques. Les ouvrages liés renvoient aux identifiants E de la bibliothèque.</p>
-<div class="chips" id="fs" aria-label="Nature de la source"></div>
-<div id="src"></div>
+    <section aria-labelledby="plan">
+      <h2 id="plan">Plan en quatre semaines</h2>
+      <p class="sub">Calqué sur les douze étapes du classeur. Ambitieux : lisez les passages ciblés, pas les livres entiers.</p>
+      <div class="weeks" id="weeks"></div>
+    </section>
 
-<h2>Méthode pour étudier efficacement</h2>
-<div class="tips" id="tips"></div>
+    <section aria-labelledby="bibliotheque">
+      <h2 id="bibliotheque">Bibliothèque</h2>
+      <p class="sub">Cochez un ouvrage lu ; la progression est mémorisée sur cet appareil.</p>
 
-<h2>Droit positif : à vérifier avant toute conclusion</h2>
-<div class="warn"><ul>
+      <!-- Sauvegarde : conservation du format d'échange et des identifiants V3. -->
+      <details class="warn" id="sync">
+        <summary>Sauvegarde de la progression</summary>
+        <p class="sub">Chaque appareil garde sa propre progression. Exportez ici, importez là : les cases cochées sur l’un ou l’autre sont fusionnées.</p>
+        <div class="chips">
+          <button type="button" class="chip" id="bCopy">Copier mon code</button>
+          <button type="button" class="chip" id="bDl">Télécharger (.json)</button>
+          <button type="button" class="chip" id="bFile">Importer un fichier</button>
+          <input type="file" id="fImp" accept=".json,application/json" hidden>
+        </div>
+        <label for="tCode">Code de progression</label>
+        <textarea id="tCode" rows="2" placeholder="Collez votre code ici."></textarea>
+        <div class="chips">
+          <button type="button" class="chip" id="bImp">Importer le code</button>
+        </div>
+        <div id="syncMsg" role="status" aria-live="polite"></div>
+      </details>
+
+      <div class="finder">
+        <label for="bookSearch">Rechercher un ouvrage</label>
+        <input id="bookSearch" type="search" placeholder="Titre, auteur, identifiant…" autocomplete="off">
+      </div>
+      <div class="chips" id="fp" role="group" aria-label="Priorité"></div>
+      <div class="chips" id="fd" role="group" aria-label="Domaine"></div>
+      <p id="bookCount" class="result-count" role="status" aria-live="polite"></p>
+      <div id="books"></div>
+    </section>
+
+    <section aria-labelledby="analyses">
+      <h2 id="analyses">Analyses, presse et droit positif</h2>
+      <p class="sub">27 sources : articles, données, rapports, presse et textes juridiques. Les ouvrages liés renvoient aux identifiants E de la bibliothèque.</p>
+      <div class="finder">
+        <label for="sourceSearch">Rechercher une source</label>
+        <input id="sourceSearch" type="search" placeholder="Sujet, auteur, source, identifiant…" autocomplete="off">
+      </div>
+      <div class="chips" id="fs" role="group" aria-label="Nature de la source"></div>
+      <p id="sourceCount" class="result-count" role="status" aria-live="polite"></p>
+      <div id="src"></div>
+    </section>
+
+    <section aria-labelledby="methode">
+      <h2 id="methode">Méthode pour étudier efficacement</h2>
+      <div class="tips" id="tips"></div>
+    </section>
+
+    <section aria-labelledby="droit">
+      <h2 id="droit">Droit positif : à vérifier avant toute conclusion</h2>
+      <div class="warn"><ul>
 <li><b>CVIM (1980)</b> : contrôler les États parties, les réserves, les art. 1 et 6, puis les questions exclues.</li>
 <li><b>Rome I (593/2008)</b> et <b>Bruxelles I bis (1215/2012)</b> : loi applicable et compétence sont deux questions distinctes ; consulter la version consolidée sur EUR-Lex, l’arbitrage étant hors champ de Bruxelles I bis.</li>
 <li><b>Principes UNIDROIT (2016)</b> : droit souple, sans force obligatoire automatique ; tout dépend de l’incorporation et du forum.</li>
 <li><b>Pilier Deux OCDE/G20</b> et <b>Bâle III</b> : règles-modèles et chronologie de presse ne valent pas droit national ; vérifier la transposition et la date.</li>
 <li>Plusieurs ISBN du classeur sont marqués « non vérifié » ; ne les citez pas sans contrôle. Cette fiche est un outil de travail, pas une source d’autorité juridique.</li>
 </ul></div>
+    </section>
 
-<h2>Douze controverses à plaider</h2>
-<p class="sub">Défendre chaque camp, puis réfuter sa propre position.</p>
-<div id="cont"></div>
-<footer>Source : « Bibliothèque de travail — Économie, droit & finance », sélection au 16 décembre 2026. Les conseils de méthode sont des suggestions pédagogiques ; les thèses et limites du classeur sont des synthèses interprétatives, non des citations.</footer>
-</main>
-<script src="app.js"></script>
+    <section aria-labelledby="controverses">
+      <h2 id="controverses">Douze controverses à plaider</h2>
+      <p class="sub">Défendre chaque camp, puis réfuter sa propre position.</p>
+      <div id="cont"></div>
+    </section>
+
+    <footer>Source : « Bibliothèque de travail — Économie, droit & finance », sélection au 16 décembre 2026. Les conseils de méthode sont des suggestions pédagogiques ; les thèses et limites du classeur sont des synthèses interprétatives, non des citations.</footer>
+  </main>
 </body>
 </html>
