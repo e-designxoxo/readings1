@@ -873,3 +873,51 @@ const READING_DATA = {
     }
   ]
 };
+
+// Accès documentaire par identifiant stable. Une notice n'est pas un texte
+// intégral ; les versions anglaises sont signalées lorsque le titre est traduit.
+// Les références A restent dans READING_DATA.sources, sans duplication.
+const BOOK_ACCESS = {
+  E01: ["Texte en ligne · FR", "https://fr.wikisource.org/wiki/Analyse_de_la_formule_arithm%C3%A9tique_du_tableau_%C3%A9conomique_de_la_distribution_des_d%C3%A9penses_annuelles_d%E2%80%99une_nation_agricole", "Wikisource · Analyse de 1766"],
+  E02: ["Textes en ligne · EN", "https://oll.libertyfund.org/titles/hume-essays-moral-political-literary-lf-ed?html=true", "Online Library of Liberty"],
+  E03: ["Texte en ligne · EN", "https://oll.libertyfund.org/titles/smith-the-theory-of-moral-sentiments-and-on-the-origins-of-languages-stewart-ed", "Online Library of Liberty"],
+  E04: ["Texte en ligne · EN", "https://www.econlib.org/library/Smith/smWN.html", "Econlib"],
+  E05: ["Texte en ligne · FR", "https://fr.wikisource.org/wiki/Trait%C3%A9_d%E2%80%99%C3%A9conomie_politique/1841", "Wikisource · édition 1841"],
+  E06: ["Texte en ligne · EN", "https://en.wikisource.org/wiki/On_the_Principles_of_Political_Economy%2C_and_Taxation", "Wikisource"],
+  E07: ["Texte en ligne · EN", "https://oll.libertyfund.org/titles/malthus-principles-of-political-economy", "Online Library of Liberty"],
+  E08: ["Texte en ligne · EN", "https://oll.libertyfund.org/titles/lloyd-the-national-system-of-political-economy", "Online Library of Liberty"],
+  E09: ["Texte en ligne · EN", "https://www.econlib.org/library/Mill/mlP.html", "Econlib"],
+  E10: ["Texte en ligne · FR", "https://fr.wikisource.org/wiki/Le_Capital", "Wikisource · choisir le livre I"],
+  E11: ["Texte en ligne · EN", "https://www.gutenberg.org/ebooks/4359", "Project Gutenberg"],
+  E12: ["Notice BnF", "https://catalogue.bnf.fr/ark%3A/12148/cb31619478z", "Bibliothèque nationale de France"],
+  E13: ["Texte en ligne · EN", "https://people.duke.edu/~garci/cibertextos/ingles/KEYNES-JM/GENERAL-THEORY/GENERAL-THEORY.HTM", "Duke University · texte"],
+  E14: ["Édition · EN", "https://www.routledge.com/Capitalism-Socialism-and-Democracy-1st-Edition/Schumpeter-Stiglitz/p/book/9780415567893", "Routledge"],
+  E15: ["Édition · EN", "https://press.uchicago.edu/ucp/books/book/chicago/R/bo4138549.html", "University of Chicago Press"],
+  E16: ["Notice · EN", "https://www.loc.gov/item/00064156/", "Library of Congress"],
+  E17: ["Notice · EN", "https://search.worldcat.org/fr/title/The-theory-of-public-finance-%3A-a-study-in-public-economy/oclc/243503", "WorldCat"],
+  E18: ["Édition · EN", "https://press.uchicago.edu/ucp/books/book/chicago/C/bo68666099.html", "University of Chicago Press"],
+  E19: ["Édition · EN", "https://press.princeton.edu/books/paperback/9780691003542/a-monetary-history-of-the-united-states-1867-1960", "Princeton University Press"],
+  E20: ["Édition · EN", "https://link.springer.com/book/10.1007/978-3-031-16008-0", "Springer"],
+  E21: ["Édition · EN", "https://press.princeton.edu/books/ebook/9781400866250/lectures-on-public-economics", "Princeton University Press"],
+  E22: ["Édition · EN", "https://www.mheducation.com/highered/mhp/product/stabilizing-unstable-economy.html", "McGraw Hill"],
+  E23: ["Édition · EN", "https://www.cambridge.org/core/books/institutions-institutional-change-and-economic-performance/AAE1E27DF8996E24C5DD07EB79BBA7EE", "Cambridge University Press"],
+  E24: ["Édition · EN", "https://www.cambridge.org/core/books/governing-the-commons/A8BB63BC4A1433A50A3FB92EDBBB97D5", "Cambridge University Press"],
+  E25: ["Édition · EN", "https://www.penguinrandomhouse.com/books/163962/development-as-freedom-by-amartya-sen/9780385720274/", "Penguin Random House"],
+  E26: ["Édition · FR", "https://www.fayard.fr/livre/la-grande-desillusion-9782213612393/", "Fayard"],
+  E27: ["Édition · EN", "https://press.princeton.edu/books/hardcover/9780691125565/the-theory-of-corporate-finance", "Princeton University Press"],
+  E28: ["Édition · EN", "https://press.princeton.edu/books/hardcover/9780691132921/introduction-to-modern-economic-growth", "Princeton University Press"],
+  E29: ["Notice · EN", "https://www.hks.harvard.edu/publications/globalization-paradox", "Harvard Kennedy School · notice"],
+  E30: ["Accès JSTOR · EN", "https://www.jstor.org/stable/j.ctt6wpqbc", "JSTOR · accès selon droits"],
+  E31: ["Édition · EN", "https://press.uchicago.edu/ucp/books/book/chicago/H/bo20159822.html?hl=en", "University of Chicago Press"],
+  E32: ["Édition · EN", "https://press.princeton.edu/books/paperback/9780691208602/the-code-of-capital", "Princeton University Press"],
+  E33: ["Édition · EN", "https://wwnorton.co.uk/books/9781324002727-the-triumph-of-injustice", "W. W. Norton"],
+  E34: ["Édition · FR", "https://www.pearson.fr/FR/book/?GCOI=27440100169500", "Pearson"],
+  E35: ["Édition · EN", "https://www.pearson.com/en-us/subject-catalog/p/macroeconomics/P200000010516?view=educator", "Pearson"],
+  E36: ["Édition · EN", "https://wwnorton.co.uk/books/9781324034308-intermediate-microeconomics", "W. W. Norton"],
+  E37: ["PDF en ligne · EN", "https://lawcat.berkeley.edu/record/1127400/files/CompleteText.pdf", "UC Berkeley · 6e édition"],
+  E38: ["Guide en ligne · EN", "https://www.wto.org/english/res_e/publications_e/practical_guide12_e.htm", "OMC · guide pratique"],
+  E39: ["Manuels en ligne", "https://www.core-econ.org/ebooks/", "CORE Econ · The Economy 2.0"],
+  E40: ["Édition · EN", "https://academic.oup.com/edited-volume/38582", "Oxford University Press"],
+  E41: ["Édition · EN", "https://www.cambridge.org/core/books/adam-smiths-wealth-of-nations/5E31283C6C066E9965A35F556D294601", "Cambridge University Press"],
+  E42: ["Édition · FR", "https://editions.institutcoppet.org/produit/adam-smith-la-richesse-des-nations/", "Institut Coppet"]
+};

@@ -1,4 +1,4 @@
-# Fiche de lectures — V5.2 · Édition — Couverture
+# Fiche de lectures — V5.3.1 · Édition — Atmosphère
 
 Refonte visuelle et ergonomique fondée sur l'identité éditoriale de V4.
 Le contenu, les identifiants, les textes académiques et les sauvegardes sont
@@ -6,12 +6,49 @@ conservés. Ni nouveau framework ni dépendance réseau pour l'interface.
 
 ## Couverture photographique
 
-Le seul changement fonctionnel de cette version concerne la présentation de
-l'accueil. Le visuel `assets/hero-paris.webp` est une création photographique
+La couverture s’étend désormais sur toute la largeur de la fenêtre, sans
+modifier la largeur éditoriale des autres vues. Le visuel `assets/hero-paris.webp` est une création photographique
 générée, inspirée d'une atmosphère aérienne parisienne, et non une photographie
 documentaire. Il est compressé en WebP, stocké localement et précaché. La
 couverture garde le titre et la progression en HTML accessible ; le voile
 de contraste est en CSS et un fond uni fonctionne si l'image ne se charge pas.
+Deux voiles nuageux légers dérivent automatiquement en périphérie (54 et 69 s),
+sans JavaScript d’animation ni ressources distantes. Un bouton permet de
+mettre le mouvement en pause ; `prefers-reduced-motion` désactive l’animation.
+
+## Vue d’ensemble interactive
+
+- Bibliothèque : progression lue / total pour chacun des huit domaines.
+  Les valeurs se mettent à jour à chaque lecture cochée ou importée.
+- Sources : nombre exact de sources par domaine, avec un filtre de domaine
+  supplémentaire dans le panneau existant.
+- Les graphiques sont repliés par défaut et représentent le catalogue complet,
+  indépendamment de la recherche. Cliquer sur une ligne sélectionne son domaine,
+  cliquer de nouveau le retire ; les filtres natifs restent synchronisés.
+- Les valeurs et noms des domaines sont explicites, sans dépendance exclusive
+  aux couleurs. Navigation au clavier, thème clair/sombre et mise en page
+  responsive restent pris en charge.
+
+## Accès aux lectures
+
+Chaque ouvrage comporte un lien d’accès à son texte, à son édition ou à une
+notice documentaire, selon ce qui a pu être identifié. La langue est indiquée
+lorsqu’elle est connue. Les notices et éditions commerciales peuvent exiger
+un abonnement, un achat ou un accès institutionnel. Les éditions disponibles
+peuvent différer de celles du classeur : vérifier la pagination et les chapitres.
+
+Les 27 sources A sont également accessibles depuis les ouvrages E auxquels
+elles sont associées. Ouvrir « Sources liées » affiche titre, auteur, accès
+et usage. Un clic sur la référence ouvre le document dans un nouvel onglet ;
+la case « lu » reste indépendante. L’index Sources conserve les précautions
+et offre un retour direct aux ouvrages concernés. La recherche Bibliothèque
+accepte aussi les identifiants A et titres des sources liées.
+
+Les liens des ouvrages sont conservés dans `BOOK_ACCESS` (data.js), sans
+modifier `READING_DATA`. Les destinations ont été repérées à partir de résultats
+de recherche, sans garantie de disponibilité permanente ni de libre accès.
+L’application reste utilisable hors ligne, mais l’accès aux documents distants
+nécessite Internet.
 
 ## Navigation
 
@@ -19,7 +56,7 @@ de contraste est en CSS et un fond uni fonctionne si l'image ne se charge pas.
 |---|---|
 | Accueil | Progression, prochaine lecture fondamentale non lue, raccourcis |
 | Plan | Les quatre semaines |
-| Bibliothèque | Titres, auteurs, priorités et passages, regroupés par domaine |
+| Bibliothèque | Titres, auteurs, priorités, passages et accès documentaires groupés par domaine |
 | Sources | Références, regroupées par domaine ; détails à ouvrir à la demande |
 | Étude | Méthode, droit positif, controverses |
 | Sauvegarde | Import/export, accessible depuis l'accueil et la bibliothèque |
@@ -124,7 +161,8 @@ node tests/sw.test.cjs
 ```
 
 Les tests couvrent les routes, les liens directs, la pagination, les données,
-la migration locale, le décompte, les filtres repliés, les thèmes, la recherche, l'import/export,
+la migration locale, le décompte, les graphiques interactifs, la commande de pause,
+les filtres repliés, les thèmes, la recherche, l'import/export,
 les erreurs de stockage, le cache et son isolation.
 Ils simulent le DOM et le service worker ; ils ne constituent pas une validation
 sur un véritable navigateur.
@@ -135,5 +173,4 @@ Avant une mise en ligne, contrôler sur iOS Safari et Chromium :
 - installation, premier chargement en ligne, réouverture hors ligne ;
 - migration d'une installation V3 avec progression existante.
 
-Les liens externes et le fond académique n'ont pas fait l'objet d'une nouvelle
-vérification documentaire. Les sources distantes exigent Internet.
+Les sources A existantes et le fond académique n’ont pas été réévalués. Les nouveaux liens E ont été identifiés par recherche documentaire, sans test de téléchargement ni contrôle d’édition exhaustif.

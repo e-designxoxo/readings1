@@ -57,7 +57,7 @@ const selectors = ["#books","#src","#bookCount","#sourceCount","#pct","#arc","#s
   "#accueil","#plan","#bibliotheque","#analyses","#methode","#droit","#controverses","#sauvegarde",
   "#themeChoice","#bookColumns","#bookFilters","#sourceFilters","#bookFilterBadge","#sourceFilterBadge",
   "#bookActiveFilters","#sourceActiveFilters","#bookReset","#sourceReset","#bookCloseFilters","#sourceCloseFilters",
-  "#bookFilterSummary","#sourceFilterSummary"];
+  "#bookFilterSummary","#sourceFilterSummary","#bookChart","#sourceChart","#sd","#cloudPause","#heroCover"];
 
 function setup(initial, shouldFailStorage = false, initialHash = "") {
   const elements = Object.fromEntries(selectors.map(selector => [selector, new Node(selector)]));
@@ -124,16 +124,97 @@ function setup(initial, shouldFailStorage = false, initialHash = "") {
   assert.equal(e["#cont"].children.length, 6);
   assert.equal(e["#pct"].textContent, "1 / 42");
 
+  // Every E entry has its own reading/edition link, independently of
+  // whether it has A references. Linked A records must remain exact.
+  const linkData = vm.runInNewContext(src("data.js") + "\n({catalogue: READING_DATA, access: BOOK_ACCESS})");
+  const catalogue = linkData.catalogue;
+  assert.equal(Object.keys(linkData.access).length, catalogue.books.length);
+  const linksTest = setup("{}").elements;
+  const seenBooks = new Set();
+  const seenRefs = new Set();
+  for (let page = 0; page < 6; page++) {
+    for (const row of linksTest["#books"].children.filter(n => n.className === "book")) {
+      assert.equal(row.tag, "article", "links cannot be nested in a checkbox label");
+      const id = row.children[1].children[1].textContent.match(/E\d+$/)[0];
+      seenBooks.add(id);
+      const access = row.children[4];
+      const primary = access.children[0];
+      assert.equal(primary.href, new URL(linkData.access[id][1]).href);
+      assert.equal(primary.target, "_blank");
+      assert.equal(primary.rel, "noopener noreferrer");
+      const expected = catalogue.sources.filter(source => source.related.match(/\bE\d+\b/g).includes(id));
+      if (expected.length) {
+        const list = access.children[1].children[1];
+        assert.equal(list.children.length, expected.length);
+        for (let j = 0; j < expected.length; j++) {
+          assert.equal(list.children[j].children[0].href, new URL(expected[j].url).href);
+          seenRefs.add(expected[j].id);
+        }
+      } else {
+        assert.equal(access.children.length, 1);
+      }
+    }
+    if (page < 5) linksTest["#bookNext"].click();
+  }
+  assert.equal(seenBooks.size, 42);
+  assert.equal(seenRefs.size, 27);
+  linksTest["#bookSearch"].value = "A01";
+  linksTest["#bookSearch"].fire("input");
+  assert.match(linksTest["#books"].textContent, /Richesse des nations/);
+  assert.equal(linksTest["#bookCount"].textContent, "1–1 sur 1 ouvrages");
+  const sourceTest = setup("{}", false, "#analyses");
+  const source = sourceTest.elements["#src"].children.find(n => n.className === "source-entry");
+  const backlink = source.children[1].children[0].children[1];
+  backlink.click();
+  assert.equal(sourceTest.location.hash, "#bibliotheque");
+  assert.equal(sourceTest.elements["#bookSearch"].value, "E04");
+  assert.match(sourceTest.elements["#books"].textContent, /Richesse des nations/);
+
+  // The domain charts represent the complete catalogue, including 0-read
+  // groups. Buttons update the same native filters and preserve row identity.
+  const bookChart = e["#bookChart"].children;
+  const sourceChart = e["#sourceChart"].children;
+  assert.equal(bookChart.length, 8);
+  assert.equal(sourceChart.reduce((sum, row) => sum + Number(row.children[1].textContent), 0), 27);
+  assert.equal(bookChart.reduce((sum, row) => sum + Number(row.children[1].textContent.split(" / ")[1]), 0), 42);
+  assert.match(bookChart[0].children[1].textContent, /^1 /);
+  bookChart[0].click();
+  assert.equal(e["#fd"].value, "F");
+  assert.equal(bookChart[0].attrs["aria-pressed"], "true");
+  assert.equal(e["#bookActiveFilters"].textContent, "Fondements");
+  bookChart[0].click();
+  assert.equal(e["#fd"].value, "");
+  assert.equal(bookChart[0].attrs["aria-pressed"], "false");
+  assert.equal(e["#bookCount"].textContent, "1–8 sur 42 ouvrages");
+
+  const law = sourceChart.find(row => row.children[0].textContent === "Droit et contrats");
+  law.click();
+  assert.equal(e["#sd"].value, "Droit et contrats");
+  assert.equal(e["#sourceCount"].textContent, "1–4 sur 4 sources");
+  assert.equal(law.attrs["aria-pressed"], "true");
+  e["#sourceReset"].click();
+  assert.equal(law.attrs["aria-pressed"], "false");
+  assert.equal(e["#sourceCount"].textContent, "1–8 sur 27 sources");
+
+  // Full bleed applies exclusively to the home route; motion can be paused.
+  assert.equal(e["#main-content"].attrs["data-active-view"], "accueil");
+  e["#cloudPause"].click();
+  assert.equal(e["#heroCover"].attrs["data-cloud-paused"], "true");
+  e["#cloudPause"].click();
+  assert.equal(e["#heroCover"].attrs["data-cloud-paused"], "false");
+
   // Check a second item and ensure the V3 storage key/schema survives.
   const second = bookRows()[1].children[0];
   second.checked = true; second.fire("change");
   assert.equal(e["#pct"].textContent, "2 / 42");
+  assert.match(bookChart[0].children[1].textContent, /^2 /);
   assert.deepEqual(JSON.parse(memory.get("lect-dec26")), { E01: true, E02: true });
 
   // Routes expose a single view, keep study tabs scoped, and remember pages.
   assert.deepEqual(views.filter(v => !v.hidden).map(v => v.dataset.view), ["accueil"]);
   location.hash = "#bibliotheque";
   assert.deepEqual(views.filter(v => !v.hidden).map(v => v.dataset.view), ["bibliotheque"]);
+  assert.equal(e["#main-content"].attrs["data-active-view"], "bibliotheque");
   assert.equal(nav.find(n => n.dataset.nav === "bibliotheque").attrs["aria-current"], "page");
   assert.equal(e["#bookPage"].textContent, "Page 1 / 6");
   e["#bookNext"].click();
@@ -227,5 +308,5 @@ function setup(initial, shouldFailStorage = false, initialHash = "") {
   // URLs, notes and the displayed editorial wording.
   const actualData = vm.runInNewContext(src("data.js") + "\nJSON.stringify(READING_DATA)");
   assert.equal(createHash("sha256").update(actualData).digest("hex"), "a0ca4ff2672221df5b76dfcca7ef590ea81a324fd366fae139bc2c4168e5fb3b");
-  console.log("App tests passed: navigation, named groups, pagination, filters, theme, search, data preservation and backups.");
+  console.log("App tests passed: navigation, named groups, pagination, filters, theme, search, data preservation, links, backlinks, charts, motion controls and backups.");
 })().catch(err => { console.error(err); process.exitCode = 1; });

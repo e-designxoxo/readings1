@@ -1,5 +1,5 @@
 /**
- * Fiche de lectures — V5.1
+ * Fiche de lectures — V5.3.1
  * Page navigation, paginated indexes, progress and the existing backup format.
  * Educational content is maintained separately in data.js.
  * No framework, external network requests or runtime package dependencies.
@@ -36,6 +36,7 @@
     priority: "",
     domain: "",
     sourceType: "",
+    sourceDomain: "",
     completion: "",
     bookQuery: "",
     sourceQuery: ""
@@ -93,6 +94,7 @@
     $("#dashboardBooks").textContent = count + " / " + total + " ouvrages lus";
     $("#dashboardSources").textContent = sources.length + " sources à consulter";
     updateResume();
+    updateInsights();
   }
 
   function createBackup() {
@@ -162,11 +164,20 @@
     return terms.every(term => haystack.includes(term));
   }
 
+  // One source of truth for the E/A relationships. Exact IDs prevent
+  // accidental matches (e.g. E01 versus E10). The source index stays intact.
+  const sourceIds = source => (source.related.match(/\bE\d+\b/g) || []).filter(id => bookIds.has(id));
+  const sourcesByBook = new Map(books.map(book => [book.id, []]));
+  for (const source of sources) {
+    for (const id of new Set(sourceIds(source))) sourcesByBook.get(id).push(source);
+  }
+
   // Precompute searchable strings once; typing never re-normalizes the catalog.
   const bookIndex = books.map(book => ({
     book,
     search: normalized([book.id, book.author, book.title, book.reading,
-      domains[book.domain].label, priorities[book.priority].label].join(" "))
+      domains[book.domain].label, priorities[book.priority].label,
+      ...sourcesByBook.get(book.id).map(source => source.id + " " + source.title)].join(" "))
   }));
 
   const sourceIndex = sources.map(source => ({
@@ -199,6 +210,7 @@
     const requested = location.hash.slice(1);
     const route = Object.prototype.hasOwnProperty.call(routes, requested) ? requested : "accueil";
     activeRoute = route;
+    $("#main-content").setAttribute("data-active-view", route);
     $("#bookFilters").open = false;
     $("#sourceFilters").open = false;
     const study = studyRoutes.has(route);
@@ -270,7 +282,7 @@
       filters.domain ? domains[filters.domain].label : "",
       filters.completion ? (filters.completion === "read" ? "Lus" : "À lire") : ""
     ].filter(Boolean);
-    const sourceLabels = [filters.sourceType].filter(Boolean);
+    const sourceLabels = [filters.sourceType, filters.sourceDomain].filter(Boolean);
 
     for (const [prefix, labels] of [["book", bookLabels], ["source", sourceLabels]]) {
       const badge = $("#" + prefix + "FilterBadge");
@@ -280,6 +292,7 @@
       summary.hidden = labels.length === 0;
       summary.textContent = labels.join(" · ");
     }
+    updateInsights();
   }
 
   function closeFilterPanel(prefix) {
@@ -294,8 +307,8 @@
       refreshBooks();
     });
     $("#sourceReset").addEventListener("click", () => {
-      filters.sourceType = "";
-      $("#fs").value = "";
+      filters.sourceType = filters.sourceDomain = "";
+      $("#fs").value = $("#sd").value = "";
       refreshSources();
     });
 
@@ -366,6 +379,11 @@
       ...sourceTypes.map(type => ({ value: type, label: type }))
     ], "sourceType", refreshSources);
 
+    mountSelect("#sd", [
+      { value: "", label: "Tous domaines" },
+      ...sourceGroups.map(({ key, label }) => ({ value: key, label }))
+    ], "sourceDomain", refreshSources);
+
     $("#bookSearch").addEventListener("input", event => {
       filters.bookQuery = event.target.value;
       refreshBooks();
@@ -381,17 +399,20 @@
     $("#resumeBook").addEventListener("click", () => {
       const book = nextReading();
       if (!book) return;
-      filters.priority = "";
-      filters.domain = "";
-      filters.completion = "unread";
-      filters.bookQuery = book.id;
-      $("#fp").value = "";
-      $("#fd").value = "";
-      $("#fc").value = "unread";
-      $("#bookSearch").value = book.id;
-      refreshBooks();
-      goTo("bibliotheque");
+      openBook(book.id, "unread");
     });
+  }
+
+  // Shared navigation for the dashboard and backlinks in research records.
+  function openBook(id, completion = "") {
+    filters.priority = filters.domain = "";
+    filters.completion = completion;
+    filters.bookQuery = id;
+    $("#fp").value = $("#fd").value = "";
+    $("#fc").value = completion;
+    $("#bookSearch").value = id;
+    refreshBooks();
+    goTo("bibliotheque");
   }
 
   function nextReading() {
@@ -407,7 +428,76 @@
     $("#resumeBook").disabled = !next;
   }
 
-  /* 04. Pagination ----------------------------------------------------------
+  /* 04. Catalogue insights -------------------------------------------------
+     The graphs use the entire catalogue as their denominator. Clickable
+     domain rows share the native filter state rather than a second filter
+     system. Only bar lengths and labels update, preserving keyboard focus. */
+
+  const bookGroups = Object.entries(domains).map(([key, domain]) => ({
+    key, label: domain.label, color: domain.color,
+    items: books.filter(book => book.domain === key)
+  })).filter(group => group.items.length);
+
+  const sourceGroups = [...new Set(sources.map(source => source.domain))].map(label => ({
+    key: label, label, color: domainColors.get(label) || "var(--d-law)",
+    items: sources.filter(source => source.domain === label)
+  }));
+
+  const insightRows = [];
+
+  function mountInsights() {
+    for (const [groups, stateKey, select, container, refresh] of [
+      [bookGroups, "domain", "#fd", "#bookChart", refreshBooks],
+      [sourceGroups, "sourceDomain", "#sd", "#sourceChart", refreshSources]
+    ]) {
+      const isBook = stateKey === "domain";
+      const max = Math.max(1, ...groups.map(group => group.items.length));
+      for (const group of groups) {
+        const button = make("button", { className: "insight-row", color: group.color });
+        button.type = "button";
+        const label = make("span", { className: "insight-label", text: group.label });
+        const count = make("span", { className: "insight-count" });
+        const track = make("span", { className: "insight-track" });
+        track.setAttribute("aria-hidden", "true");
+        const fill = make("span", { className: "insight-fill" });
+        track.append(fill);
+        button.append(label, count, track);
+        button.addEventListener("click", () => {
+          filters[stateKey] = filters[stateKey] === group.key ? "" : group.key;
+          $(select).value = filters[stateKey];
+          refresh();
+        });
+        $(container).append(button);
+        insightRows.push({ group, stateKey, button, count, fill, isBook, max });
+      }
+    }
+  }
+
+  function updateInsights() {
+    for (const { group, stateKey, button, count, fill, isBook, max } of insightRows) {
+      const total = group.items.length;
+      const value = isBook ? group.items.filter(book => completed.has(book.id)).length : total;
+      count.textContent = isBook ? value + " / " + total : String(total);
+      fill.style.width = 100 * value / (isBook ? total : max) + "%";
+      button.setAttribute("aria-pressed", String(filters[stateKey] === group.key));
+      button.setAttribute("aria-label", group.label + " : " +
+        (isBook ? value + " ouvrages lus sur " + total : total + " sources") +
+        ". Filtrer par ce domaine.");
+    }
+  }
+
+  /* Motion is decorative: no animation library, timer or scroll listener. */
+  function mountCloudControl() {
+    const control = $("#cloudPause");
+    const cover = $("#heroCover");
+    control.addEventListener("click", () => {
+      const paused = control.getAttribute("aria-pressed") !== "true";
+      control.setAttribute("aria-pressed", String(paused));
+      cover.setAttribute("data-cloud-paused", String(paused));
+    });
+  }
+
+  /* 05. Pagination ----------------------------------------------------------
      Keep pages small on all screens. Recalculate boundaries after filters,
      search or progress changes; no blank final pages after an item disappears. */
 
@@ -435,10 +525,10 @@
     }
   }
 
-  /* 05. Book rendering ------------------------------------------------------ */
+  /* 06. Book rendering ------------------------------------------------------ */
 
   function createBookRow(book) {
-    const row = make("label", {
+    const row = make("article", {
       className: completed.has(book.id) ? "book done" : "book"
     });
 
@@ -460,7 +550,8 @@
       checkbox,
       body,
       priority,
-      make("div", { className: "r book-reading", text: book.reading })
+      make("div", { className: "r book-reading", text: book.reading }),
+      createBookAccess(book)
     );
 
     // Updating one row does not destroy filters, scroll position or other rows.
@@ -478,6 +569,51 @@
     });
 
     return row;
+  }
+
+  function externalLink(url, label, className) {
+    const href = safeLink(url);
+    if (!href) return null;
+    const link = make("a", { text: label, className });
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  }
+
+  function createBookAccess(book) {
+    const access = make("div", { className: "book-access" });
+    const [label, url, provider] = BOOK_ACCESS[book.id] || [];
+    const primary = externalLink(url, label, "book-access-link");
+    if (primary) {
+      primary.setAttribute("aria-label", label + " — " + book.title + " (" + provider + ", nouvel onglet)");
+      primary.title = provider + " — nouvel onglet";
+      access.append(primary);
+    }
+    const related = sourcesByBook.get(book.id);
+    if (related.length) {
+      const details = make("details", { className: "book-sources" });
+      const summary = make("summary", {
+        text: related.length + (related.length === 1 ? " source liée" : " sources liées")
+      });
+      const list = make("ul", { className: "book-source-list" });
+      for (const source of related) {
+        const item = make("li");
+        const link = externalLink(source.url, source.title, "book-source-link");
+        item.append(
+          link || make("span", { text: source.title }),
+          make("span", { className: "book-source-meta", text: source.id + " · " + source.author + " · " + source.access }),
+          make("p", { className: "book-source-usage", text: source.usage })
+        );
+        if (source.caution) item.append(make("p", {
+          className: "book-source-caution", text: "Précaution : " + source.caution
+        }));
+        list.append(item);
+      }
+      details.append(summary, list);
+      access.append(details);
+    }
+    return access;
   }
 
   function domainHeading(label, color) {
@@ -501,7 +637,9 @@
       (!filters.priority || String(book.priority) === filters.priority) &&
       (!filters.domain || book.domain === filters.domain) &&
       (!filters.completion || completed.has(book.id) === (filters.completion === "read")) &&
-      matchesQuery(search, filters.bookQuery)
+      (/^E\d+$/i.test(filters.bookQuery.trim())
+        ? book.id.toLowerCase() === filters.bookQuery.trim().toLowerCase()
+        : matchesQuery(search, filters.bookQuery))
     );
 
     const page = paginate("book", visible);
@@ -522,7 +660,7 @@
     elements.books.replaceChildren(fragment);
   }
 
-  /* 06. Sources, study plan and exercises ----------------------------------- */
+  /* 07. Sources, study plan and exercises ----------------------------------- */
 
   function createNote(entry, className) {
     const note = make("article", { className, color: entry.color });
@@ -550,20 +688,25 @@
     );
     summary.append(identity, make("span", { className: "source-type", text: source.type }));
     const content = make("div", { className: "entry-body" });
+    const related = make("div", { className: "source-backlinks" });
+    related.append(make("b", { text: "Ouvrages liés" }));
+    for (const id of [...new Set(sourceIds(source))]) {
+      const book = books.find(entry => entry.id === id);
+      const button = make("button", { className: "source-book-link", text: id + " · " + book.title });
+      button.type = "button";
+      button.addEventListener("click", () => openBook(id));
+      related.append(button);
+    }
     content.append(
-      paragraph("Ouvrages liés : ", source.related),
+      related,
       paragraph("Accès : ", source.access),
       paragraph("Usage : ", source.usage),
       paragraph("Précaution : ", source.caution)
     );
     details.append(summary, content);
 
-    const href = safeLink(source.url);
-    if (href) {
-      const link = make("a", { text: "Ouvrir la source" });
-      link.href = href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
+    const link = externalLink(source.url, "Ouvrir la source", "source-open-link");
+    if (link) {
       const line = make("p");
       line.append(link);
       content.append(line);
@@ -575,6 +718,7 @@
   function renderSources() {
     const visible = sourceIndex.filter(({ source, search }) =>
       (!filters.sourceType || filters.sourceType === source.type) &&
+      (!filters.sourceDomain || filters.sourceDomain === source.domain) &&
       matchesQuery(search, filters.sourceQuery)
     );
 
@@ -624,7 +768,7 @@
     }));
   }
 
-  /* 07. Backup controls ----------------------------------------------------- */
+  /* 08. Backup controls ----------------------------------------------------- */
 
   function setMessage(text) {
     elements.syncMessage.textContent = text;
@@ -682,10 +826,12 @@
     $("#bImp").addEventListener("click", () => tryImport(elements.backupField.value.trim()));
   }
 
-  /* 08. Startup and PWA registration ---------------------------------------- */
+  /* 09. Startup and PWA registration ---------------------------------------- */
 
   renderStudyNotes();
   mountFilterControls();
+  mountInsights();
+  mountCloudControl();
   mountFilterPanels();
   mountTheme();
   updateFilterSummary();

@@ -5,7 +5,7 @@
  */
 "use strict";
 
-const RELEASE = "v5.2.0";
+const RELEASE = "v5.3.1";
 const BASE = new URL(self.registration.scope);
 const PREFIX = "lectures-dec26:" + BASE.pathname + ":";
 const CACHE = PREFIX + RELEASE;
